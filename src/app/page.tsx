@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { SeloScript } from "@/components/selo-script";
 import type { SVGProps } from "react";
 import { Sparkles, ArrowRight, ShieldCheck, MessageSquare, Award, Instagram, Heart } from "lucide-react";
 import { auth } from "@/lib/auth";
@@ -215,6 +216,13 @@ export default async function Home() {
 
         <div className="container mx-auto px-6 pt-24 text-center border-t border-primary/5 mt-16">
           <p className="text-[9px] font-medium uppercase tracking-[0.4em] opacity-30">© 2026 Luh Moura Estética Avançada • Heritage Edition</p>
+          <div className="mt-6">
+            {/* Sem o atributo site: o selo usa o endereço onde a página estiver (ainda não há domínio próprio). */}
+            <x-selo className="text-[11px] text-muted">
+              <a href="https://wa.me/5531975808477" target="_blank" rel="noopener noreferrer" style={{ color: "inherit" }}>Desenvolvido por X Soluções Digitais</a>
+            </x-selo>
+            <SeloScript />
+          </div>
         </div>
       </footer>
     </div>

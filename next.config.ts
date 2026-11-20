@@ -4,7 +4,11 @@ const isDev = process.env.NODE_ENV === "development";
 
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self'${isDev ? " 'unsafe-inline' 'unsafe-eval'" : ""}`,
+  // 'unsafe-inline' também em produção: o Next.js (App Router) põe <script> inline em toda página, com os dados
+  // da página e o script do tema (next-themes). Sem ele o navegador bloqueava esses scripts e a página não ficava
+  // interativa (menu, botão de tema). Para fechar mais, o caminho é CSP com nonce no proxy.ts.
+  // jsDelivr: selo "Desenvolvido por X Soluções Digitais" no rodapé.
+  `script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https://res.cloudinary.com",
   "font-src 'self'",
