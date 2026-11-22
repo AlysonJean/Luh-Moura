@@ -219,7 +219,7 @@ export default async function Home() {
           <div className="mt-6">
             {/* Sem o atributo site: o selo usa o endereço onde a página estiver (ainda não há domínio próprio). */}
             <x-selo className="text-[11px] text-muted">
-              <a href="https://wa.me/5531975808477" target="_blank" rel="noopener noreferrer" style={{ color: "inherit" }}>Desenvolvido por X Soluções Digitais</a>
+              <a href="https://wa.me/5531935027635" target="_blank" rel="noopener noreferrer" style={{ color: "inherit" }}>Desenvolvido por X Soluções Digitais</a>
             </x-selo>
             <SeloScript />
           </div>
