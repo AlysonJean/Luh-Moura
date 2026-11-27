@@ -1,235 +1,420 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { SeloScript } from "@/components/selo-script";
-import type { SVGProps } from "react";
-import { Sparkles, ArrowRight, ShieldCheck, Award, Instagram, Heart } from "lucide-react";
-import { auth } from "@/lib/auth";
-import { Logo } from "@/components/logo";
+import { ArrowRight, Camera, Check, CheckCircle2, ChevronRight, Clock, MapPin, MessageCircle, Snowflake } from "lucide-react";
 import { SiteNav } from "@/components/site-nav";
+import { SiteFooter } from "@/components/site-footer";
+import { PorcelainScene } from "@/components/home/porcelain-scene";
+import { TiltCard } from "@/components/home/tilt-card";
+import { Marquee } from "@/components/home/marquee";
+import { WhatsappIcon } from "@/components/whatsapp-icon";
+import { LogoMark } from "@/components/logo";
 import { buttonClass } from "@/lib/ui";
-import { clinicWhatsappUrl } from "@/lib/clinic";
+import { pageMetadata } from "@/lib/seo";
+import { CLINIC, CLINIC_MAPS_URL, SITE_URL, clinicWhatsappUrl } from "@/lib/clinic";
 
-import type { Metadata } from "next";
-
-export const metadata: Metadata = {
-  title: "Luh Moura | Estética Avançada",
-  description: "Procedimentos de estética avançada e acompanhamento exclusivo com Dra. Luh Moura.",
-  openGraph: {
-    title: "Luh Moura | Estética Avançada",
-    description: "Procedimentos de estética avançada e acompanhamento exclusivo com Dra. Luh Moura.",
-  },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Clínica de Estética Avançada em Belo Horizonte | Luh Moura",
+  description:
+    "Estética avançada em Belo Horizonte com a Dra. Luh Moura, biomédica. Tecnologias não invasivas, indicadas após avaliação individual. Agende pelo WhatsApp.",
+  path: "/",
+});
 
 const AGENDAR_URL = clinicWhatsappUrl("Olá! Gostaria de agendar uma avaliação.");
 
-const FOOTER_LINKS = [
-  { href: "/quem-somos", label: "Quem Somos" },
-  { href: "/procedimentos", label: "Procedimentos" },
-  { href: "/metodologia", label: "Metodologia" },
-  { href: "/tecnologia", label: "Tecnologia" },
-  { href: "/criolipolise-em-casa", label: "Criolipólise em Casa" },
-  { href: "/duvidas-frequentes", label: "Dúvidas Frequentes" },
-  { href: "/contato", label: "Contato VIP" },
+/** Aviso para leitores de tela nos links que abrem o WhatsApp em outra aba. */
+const NOVA_ABA = <span className="sr-only"> (abre o WhatsApp em nova aba)</span>;
+
+const DESTAQUES = ["Avaliação individual", "Rosto e corpo", "Criolipólise em casa", "Portal de Evolução", "Jardim Montanhês · BH"];
+
+const TECNOLOGIAS = [
+  {
+    n: "01",
+    area: "Facial",
+    title: "Ultrassom microfocado",
+    text: "O ultrassom é concentrado nas camadas mais profundas da pele e pode estimular a produção de colágeno. Também pode auxiliar no tratamento da flacidez e no contorno do rosto, com resposta gradual, que varia de pessoa para pessoa.",
+    href: "/tecnologia",
+  },
+  {
+    n: "02",
+    area: "Corporal",
+    title: "Criolipólise",
+    text: "Resfriamento controlado sobre a gordura localizada, que pode contribuir para a redução gradual das medidas. Na clínica ou no conforto da sua casa.",
+    href: "/criolipolise-em-casa",
+  },
+  {
+    n: "03",
+    area: "Corporal",
+    title: "Ultrassom macrofocado",
+    text: "Atua nas camadas onde se acumula a gordura localizada. A indicação e a resposta variam de pessoa para pessoa.",
+    href: "/tecnologia",
+  },
 ];
 
-export default async function Home() {
-  const session = await auth();
-  const role = session?.user?.role;
+const PASSOS = [
+  { title: "Conversa no WhatsApp", text: "Você conta o que gostaria de cuidar e agenda a avaliação." },
+  { title: "Avaliação individual", text: "Anamnese, análise da região e explicação do que pode, ou não, ser indicado." },
+  { title: "Plano sob medida", text: "Número de sessões, cuidados e investimento explicados com clareza, para você decidir com calma." },
+  { title: "Sessões e acompanhamento", text: "Na clínica ou em casa, conforme o procedimento, com o seu plano acompanhado no Portal de Evolução." },
+];
 
-  const restrictedHref = role === "PATIENT" ? "/portal" : role === "ADMIN" || role === "ASSISTANT" ? "/admin" : "/login";
-  const restrictedLabel = role === "PATIENT" ? "Meu Portal" : role === "ADMIN" || role === "ASSISTANT" ? "Painel Admin" : "Acesso Restrito";
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "HealthAndBeautyBusiness",
+  "@id": `${SITE_URL}/#clinica`,
+  name: CLINIC.name,
+  url: SITE_URL,
+  image: `${SITE_URL}/images/og-image.webp`,
+  logo: `${SITE_URL}/brand/icon-512.png`,
+  telephone: CLINIC.phoneE164,
+  taxID: CLINIC.cnpj,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: CLINIC.address.street,
+    addressLocality: CLINIC.address.city,
+    addressRegion: CLINIC.address.state,
+    postalCode: CLINIC.address.postalCode,
+    addressCountry: "BR",
+  },
+  hasMap: CLINIC_MAPS_URL,
+  areaServed: { "@type": "City", name: "Belo Horizonte" },
+  openingHoursSpecification: CLINIC.hours.map((h) => ({
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: h.days,
+    opens: h.opens,
+    closes: h.closes,
+  })),
+  sameAs: [CLINIC.instagramUrl],
+};
 
+/* "<" escapado: nenhum texto dos dados consegue fechar a tag <script> */
+const JSON_LD_HTML = JSON.stringify(JSON_LD).replace(/</g, "\\u003c");
+
+export default function Home() {
   return (
-    <div className="min-h-screen bg-background relative">
-      {/* Fundo: textura e brilhos. Os brilhos grandes ficam só em telas maiores (pesam no celular). */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden -z-10 bg-background mesh-bg">
-        <Image src="/images/hero-bg.webp" alt="" fill priority sizes="100vw" className="object-cover opacity-40 dark:opacity-10" />
-        <div className="hidden md:block absolute top-[5%] right-[5%] h-[40rem] w-[40rem] rounded-full bg-primary/10 blur-[100px]" />
-        <div className="hidden md:block absolute bottom-[5%] left-[5%] h-[40rem] w-[40rem] rounded-full bg-secondary/30 blur-[100px]" />
-      </div>
+    <div className="relative min-h-screen bg-background">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON_LD_HTML }} />
 
-      <SiteNav restrictedHref={restrictedHref} restrictedLabel={restrictedLabel} />
+      <SiteNav ctaHref={AGENDAR_URL} ctaLabel="Agendar" portalHref="/portal" portalLabel="Meu portal" />
 
-      <main className="relative mx-auto max-w-7xl px-5 sm:px-8 pt-32 sm:pt-44 md:pt-52 pb-20 sm:pb-32">
-        {/* Abertura */}
-        <div className="flex flex-col items-center text-center gap-8 sm:gap-10 max-w-4xl mx-auto sda-reveal">
-          <div className="inline-flex items-center gap-3 rounded-full border border-border bg-card/80 px-4 py-2 sm:px-6 eyebrow tracking-[0.24em] text-muted">
-            <span className="h-1.5 w-1.5 rounded-full bg-primary animate-ping" />
-            Protocolos Exclusivos • Belo Horizonte
-          </div>
-
-          <h1 className="font-serif font-light text-[length:var(--font-size-hero)] leading-[0.95] tracking-[-0.01em] text-foreground text-balance">
-            Excelência em <br />
-            <span className="italic text-gradient-rose">Harmonização.</span>
-          </h1>
-
-          <p className="text-lg sm:text-xl font-light text-muted leading-relaxed max-w-2xl">
-            Aliando ciência avançada a uma visão artística única para revelar sua melhor versão. Experiências sob medida em um ambiente de absoluto requinte.
-          </p>
-
-          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:gap-4 pt-2">
-            <a href={AGENDAR_URL} target="_blank" rel="noopener noreferrer" className={buttonClass({ size: "lg", block: true })}>
-              <MessageConnection className="h-5 w-5" />
-              Agendar avaliação
-            </a>
-            <Link href="/portal" className={buttonClass({ variant: "outline", size: "lg", block: true, className: "group bg-card/60 backdrop-blur-sm" })}>
-              Meu portal de evolução
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </Link>
-          </div>
-        </div>
-
-        {/* Destaques */}
-        <div className="mt-20 sm:mt-32 bento-grid sda-reveal">
-          {/* Selo da marca */}
-          <div className="md:col-span-4 lg:col-span-3 relative overflow-hidden glass-card rounded-[1.5rem] sm:rounded-[2.5rem] p-7 sm:p-12 space-y-6 sm:space-y-8 transition-transform duration-700 md:hover:-translate-y-2">
-            <div className="absolute -top-8 -right-8 h-32 w-32 sm:-top-12 sm:-right-12 sm:h-48 sm:w-48 rounded-full overflow-hidden border-[6px] border-card shadow-xl shadow-primary/10">
-              <Image src="/images/seal-heritage.webp" alt="" fill sizes="200px" className="object-cover" />
+      <main>
+        {/* Abertura imersiva: escultura 3D interativa e título. Até o tablet em pé, a escultura vem antes e o botão principal cabe na primeira tela; duas colunas a partir de lg e no celular deitado (variante deitado, em globals.css). */}
+        <section className="relative">
+          <div className="mx-auto grid max-w-7xl items-center gap-2 px-5 pb-14 pt-20 sm:px-8 sm:pt-28 lg:min-h-[92svh] lg:grid-cols-[1.1fr_0.9fr] lg:gap-8 lg:pb-20 lg:pt-28 deitado:grid-cols-[1.1fr_0.9fr] deitado:gap-6 deitado:pb-10">
+            <div className="relative -mx-5 h-[36svh] min-h-[240px] max-h-[360px] sm:mx-0 lg:order-2 lg:h-[min(76svh,680px)] lg:max-h-none deitado:order-2 deitado:h-[72svh] deitado:min-h-0 deitado:max-h-none">
+              <PorcelainScene className="h-full w-full" />
             </div>
-            <div className="h-14 w-14 sm:h-16 sm:w-16 rounded-2xl bg-primary flex items-center justify-center relative z-10">
-              <Award className="h-7 w-7 sm:h-8 sm:w-8 text-primary-foreground" />
-            </div>
-            <div className="space-y-4 relative z-10 max-w-md">
-              <h2 className="font-serif text-[length:var(--font-size-section)] font-light leading-tight">
-                O Selo <span className="italic">Luh Moura</span>
-              </h2>
-              <p className="text-muted text-base sm:text-lg font-light leading-relaxed">
-                Mais que tratamentos, entregamos um legado de cuidado. Cada detalhe é planejado para que sua jornada seja tão impecável quanto o resultado.
+
+            <div className="relative z-10 -mt-6 space-y-6 text-center lg:order-1 lg:mt-0 lg:space-y-8 lg:text-left deitado:order-1 deitado:mt-0 deitado:space-y-4 deitado:text-left">
+              <p className="eyebrow">
+                Dra. Luh Moura · Biomédica
+                {CLINIC.crbm ? ` · CRBM-3 nº ${CLINIC.crbm}` : ""}
               </p>
-            </div>
-            <div className="h-px w-full bg-gradient-to-r from-primary/40 to-transparent relative z-10" />
-            <div className="flex flex-wrap gap-3 relative z-10">
-              <span className="px-4 py-2 rounded-full bg-secondary text-xs font-medium uppercase tracking-[0.16em] text-primary-ink">Naturalidade</span>
-              <span className="px-4 py-2 rounded-full bg-secondary text-xs font-medium uppercase tracking-[0.16em] text-primary-ink">Precisão</span>
-            </div>
-          </div>
-
-          {/* Cuidado */}
-          <div className="md:col-span-2 lg:col-span-1 glass-card rounded-[1.5rem] sm:rounded-[2.5rem] p-8 sm:p-10 flex flex-col items-center justify-center text-center gap-3 transition-transform duration-700 md:hover:-translate-y-2">
-            <Heart className="h-9 w-9 text-primary-ink sda-float" />
-            <span className="eyebrow tracking-[0.2em] text-muted">Cuidado Genuíno</span>
-          </div>
-
-          {/* Privacidade: superfície Vinho fixa nos dois temas */}
-          <div className="md:col-span-2 lg:col-span-2 rounded-[1.5rem] sm:rounded-[2.5rem] p-8 sm:p-10 space-y-5 bg-[var(--lm-vinho)] text-[var(--lm-porcelana)] border border-white/10 shadow-2xl shadow-black/20 transition-transform duration-700 md:hover:-translate-y-2 sda-reveal">
-            <div className="h-12 w-12 rounded-2xl bg-metal flex items-center justify-center">
-              <ShieldCheck className="h-6 w-6 text-[var(--lm-noir)]" />
-            </div>
-            <h3 className="font-serif text-3xl font-light">Privacidade <span className="italic">total</span></h3>
-            <p className="text-sm sm:text-base font-light text-[var(--lm-porcelana)]/75">Sua jornada protegida por criptografia de ponta e sigilo absoluto.</p>
-          </div>
-
-          {/* Assinatura */}
-          <div className="md:col-span-3 lg:col-span-2 relative overflow-hidden rounded-[1.5rem] sm:rounded-[2.5rem] min-h-[22rem] transition-transform duration-700 md:hover:-translate-y-2 sda-reveal">
-            <Image src="/images/dra-assinatura.webp" alt="Dra. Luh Moura" fill sizes="(min-width: 1024px) 480px, 100vw" className="object-cover object-top" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
-            <div className="absolute bottom-0 left-0 right-0 p-7 sm:p-10 space-y-2">
-              <p className="font-serif italic text-2xl text-white font-light leading-snug">&ldquo;Cada protocolo carrega minha assinatura.&rdquo;</p>
-              <span className="text-xs font-medium uppercase tracking-[0.3em] text-white/80">Dra. Luh Moura</span>
-            </div>
-          </div>
-
-          {/* Chamada final */}
-          <div className="md:col-span-3 lg:col-span-4 relative glass-card rounded-[1.5rem] sm:rounded-[2.5rem] flex flex-col md:flex-row items-center justify-between group overflow-hidden sda-reveal">
-            <Image src="/images/cta-banner.webp" alt="" fill sizes="(min-width: 1024px) 1100px, 100vw" className="object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#FBF6F4]/95 via-[#FBF6F4]/88 to-[#FBF6F4]/40 dark:from-[#1E1719]/92 dark:via-[#1E1719]/80 dark:to-[#1E1719]/30" />
-            <div className="relative z-10 flex flex-col items-center md:items-start gap-5 p-7 sm:p-12 text-center md:text-left">
-              <h2 className="font-serif text-[length:var(--font-size-section)] font-light leading-tight">
-                Manifeste o <span className="italic">seu melhor.</span>
-              </h2>
-              <p className="text-muted font-light max-w-sm">Estamos prontos para desenhar seu novo capítulo. Agende sua avaliação VIP hoje mesmo.</p>
-              <a href={AGENDAR_URL} target="_blank" rel="noopener noreferrer" className={buttonClass({ block: true })}>
-                Agendar pelo WhatsApp
-                <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </a>
-            </div>
-            <div className="relative z-10 mr-12 hidden md:block">
-              <div className="h-40 w-40 rounded-full bg-primary/20 blur-3xl transition-transform duration-1000 group-hover:scale-150" />
-              <div className="absolute inset-0 flex items-center justify-center">
-                <Sparkles className="h-16 w-16 text-primary-ink opacity-40 animate-spin-slow" />
+              <h1 className="font-serif text-[length:var(--font-size-hero)] font-light leading-[0.95] tracking-[-0.01em] text-balance lg:text-[length:clamp(3rem,6.25vw_+_0.375rem,6rem)] deitado:text-[length:clamp(2.25rem,5vw,3.5rem)]">
+                Estética avançada <span className="italic text-gradient-rose">em Belo Horizonte.</span>
+              </h1>
+              <p className="mx-auto max-w-xl text-base font-light leading-relaxed text-muted sm:text-xl lg:mx-0 deitado:mx-0 deitado:text-base">
+                Tecnologias não invasivas para rosto e corpo, sempre indicadas depois de uma avaliação individual.
+              </p>
+              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start deitado:justify-start">
+                <a href={AGENDAR_URL} target="_blank" rel="noopener noreferrer" className={buttonClass({ size: "lg", block: true, className: "whitespace-nowrap" })}>
+                  <WhatsappIcon className="h-5 w-5" />
+                  Agendar avaliação
+                  {NOVA_ABA}
+                </a>
+                <Link href="/criolipolise-em-casa" className={buttonClass({ variant: "ghost", size: "lg", block: true, className: "group whitespace-nowrap sm:px-4" })}>
+                  Criolipólise em casa
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </Link>
               </div>
             </div>
           </div>
-        </div>
-      </main>
+        </section>
 
-      {/* Rodapé */}
-      <footer className="border-t border-border bg-card/80 backdrop-blur-xl pt-16 sm:pt-24 pb-10">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 grid gap-12 md:grid-cols-4 md:gap-16">
-          <div className="md:col-span-2 space-y-6">
-            <Logo variant="vertical" className="h-[120px]" />
-            <p className="text-sm text-muted font-light max-w-md leading-relaxed">Excelência técnica e sensibilidade artística para o seu bem-estar.</p>
-            <div className="flex gap-3">
-              <a
-                href="https://instagram.com/dra.luhmoura"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="h-11 w-11 rounded-full border border-border flex items-center justify-center text-muted hover:text-primary-ink hover:border-primary transition-colors"
-                aria-label="Seguir no Instagram"
-              >
-                <Instagram className="h-4 w-4" />
-              </a>
-              <a
-                href={AGENDAR_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="h-11 w-11 rounded-full border border-border flex items-center justify-center text-muted hover:text-primary-ink hover:border-primary transition-colors"
-                aria-label="Falar no WhatsApp"
-              >
-                <MessageConnection className="h-4 w-4" />
-              </a>
-            </div>
+        {/* Faixa contínua de destaques, com pausa (WCAG 2.2.2) */}
+        <Marquee items={DESTAQUES} />
+
+        {/* Tecnologias */}
+        <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
+          <div className="reveal-on-scroll max-w-2xl space-y-4">
+            <p className="eyebrow">Tecnologias não invasivas</p>
+            <h2 className="font-serif text-[length:var(--font-size-section)] font-light leading-tight">
+              Cuidado com critério, <span className="italic">sem cortes nem agulhas.</span>
+            </h2>
+            <p className="text-base font-light leading-relaxed text-muted sm:text-lg">
+              Cada tecnologia é indicada só depois da avaliação, e os resultados variam de pessoa para pessoa. Todo procedimento tem contraindicações e pode causar efeitos adversos, que explicamos antes de qualquer sessão.
+            </p>
           </div>
 
-          <div className="space-y-4">
-            <h3 className="eyebrow">Navegação</h3>
-            <ul>
-              {FOOTER_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className="flex min-h-11 items-center text-xs font-medium uppercase tracking-[0.16em] text-muted hover:text-foreground transition-colors">
-                    {link.label}
+          <div className="mt-12 grid gap-5 md:grid-cols-3">
+            {TECNOLOGIAS.map((t) => (
+              <div key={t.title} className="reveal-on-scroll">
+                <TiltCard className="h-full rounded-[2rem]">
+                  {/* Link esticado: o nome acessível é só o título, e o cartão inteiro continua clicável */}
+                  <article className="glass-card relative flex h-full min-h-[17rem] flex-col gap-4 rounded-[2rem] p-7 sm:p-9">
+                    <div className="flex items-center justify-between">
+                      <span aria-hidden="true" className="font-serif text-5xl font-light text-primary lining-nums">
+                        {t.n}
+                      </span>
+                      <span className="eyebrow">{t.area}</span>
+                    </div>
+                    <h3 className="font-serif text-3xl font-medium leading-tight">
+                      <Link
+                        href={t.href}
+                        className="after:absolute after:inset-0 after:rounded-[2rem] focus-visible:outline-hidden focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-ring"
+                      >
+                        {t.title}
+                      </Link>
+                    </h3>
+                    <p className="font-light leading-relaxed text-muted">{t.text}</p>
+                    <span aria-hidden="true" className="mt-auto inline-flex min-h-11 items-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-primary-ink">
+                      Saiba mais
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover/tilt:translate-x-1" />
+                    </span>
+                  </article>
+                </TiltCard>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Quem está à frente: o rosto da clínica logo nas primeiras rolagens */}
+        <section className="mx-auto max-w-7xl px-5 pb-20 sm:px-8 sm:pb-28">
+          <div className="grid items-center gap-10 md:grid-cols-5">
+            <div className="reveal-on-scroll relative aspect-[4/5] overflow-hidden rounded-[2rem] md:col-span-2">
+              <Image
+                src="/images/dra-assinatura.webp"
+                alt="Dra. Luh Moura"
+                fill
+                sizes="(min-width: 1280px) 463px, (min-width: 768px) 40vw, 100vw"
+                className="object-cover object-top"
+              />
+            </div>
+            <div className="reveal-on-scroll space-y-6 md:col-span-3">
+              <p className="eyebrow">À frente da clínica</p>
+              <h2 className="font-serif text-[length:var(--font-size-section)] font-light leading-tight">
+                Dra. Luh Moura, <span className="italic">biomédica.</span>
+              </h2>
+              {CLINIC.crbm && <p className="text-sm text-muted">CRBM-3 nº {CLINIC.crbm}</p>}
+              <p className="max-w-xl font-light leading-relaxed text-muted sm:text-lg">
+                Fundadora da {CLINIC.name}. Cada atendimento começa por uma escuta atenta e uma avaliação individual, com respeito à naturalidade de cada pessoa.
+              </p>
+              <Link href="/quem-somos" className={buttonClass({ variant: "ghost", className: "group -ml-2" })}>
+                Conheça a trajetória
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* Destaque: criolipólise em casa (superfície Vinho fixa nos dois temas) */}
+        <section className="px-5 sm:px-8">
+          <div className="reveal-on-scroll relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-[var(--lm-vinho)] px-6 py-14 text-[var(--lm-porcelana)] sm:rounded-[3rem] sm:px-14 sm:py-20 dark:[background-image:radial-gradient(120%_90%_at_85%_0%,#4A2D33_0%,var(--lm-vinho)_60%)] dark:ring-1 dark:ring-primary/25">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 [background-image:radial-gradient(rgba(251,246,244,0.16)_1px,transparent_1.6px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_85%_25%,black,transparent_65%)]"
+            />
+            <div className="relative grid gap-12 md:grid-cols-2 md:items-center">
+              <div className="space-y-6">
+                <span className="inline-flex items-center gap-2 rounded-full border border-[var(--lm-rose-metalico)]/50 px-4 py-2 text-xs font-medium uppercase tracking-[0.2em] text-[var(--lm-blush)]">
+                  <Snowflake className="h-4 w-4" />
+                  Atendimento em casa
+                </span>
+                <h2 className="font-serif text-[length:var(--font-size-section)] font-light leading-tight">
+                  Criolipólise <span className="italic">no conforto da sua casa.</span>
+                </h2>
+                <p className="max-w-lg font-light leading-relaxed">
+                  A sessão acontece no seu espaço, depois da avaliação individual e da anamnese, seguindo os protocolos de biossegurança da clínica. As contraindicações e os cuidados são explicados antes de começar.
+                </p>
+                <ul className="space-y-3">
+                  {["Avaliação antes de qualquer sessão", "Horário combinado com você", "Privacidade de um ambiente conhecido"].map((item) => (
+                    <li key={item} className="flex items-center gap-3 font-light">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--lm-porcelana)]/40">
+                        <Check className="h-3.5 w-3.5 text-[var(--lm-porcelana)]" />
+                      </span>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+                <div className="flex flex-col gap-3 pt-2 sm:flex-row">
+                  <a
+                    href={clinicWhatsappUrl("Olá! Gostaria de saber sobre a criolipólise em casa.")}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={buttonClass({ size: "lg", block: true, className: "bg-metal text-[var(--lm-noir)] shadow-none hover:bg-metal hover:brightness-105" })}
+                  >
+                    <WhatsappIcon className="h-5 w-5" />
+                    Quero saber mais
+                    {NOVA_ABA}
+                  </a>
+                  <Link
+                    href="/criolipolise-em-casa"
+                    className={buttonClass({ variant: "outline", size: "lg", block: true, className: "border-[var(--lm-porcelana)] text-[var(--lm-porcelana)] hover:bg-white/10" })}
+                  >
+                    Como funciona
                   </Link>
+                </div>
+              </div>
+
+              {/* Visual do frio, só a partir do tablet: anéis finos que giram devagar (CSS puro, parados com "reduzir movimento") */}
+              <div aria-hidden="true" className="relative mx-auto hidden aspect-square w-full max-w-[22rem] md:block">
+                <div className="absolute inset-0 rounded-full border border-[var(--lm-porcelana)]/25" />
+                <div className="absolute inset-[9%] animate-[spin-slow_38s_linear_infinite] rounded-full border border-dashed border-[var(--lm-porcelana)]/30" />
+                <div className="absolute inset-[20%] animate-[spin-slow_26s_linear_infinite_reverse] rounded-full border border-[var(--lm-porcelana)]/20" />
+                <div className="absolute inset-[31%] rounded-full border border-[var(--lm-rose-metalico)]/60" />
+                <div className="absolute inset-[31%] flex items-center justify-center">
+                  <Snowflake className="h-16 w-16 text-[var(--lm-blush)]" strokeWidth={0.75} />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Como funciona */}
+        <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
+          <div className="reveal-on-scroll max-w-2xl space-y-4">
+            <p className="eyebrow">Como funciona</p>
+            <h2 className="font-serif text-[length:var(--font-size-section)] font-light leading-tight">
+              Do primeiro contato <span className="italic">ao acompanhamento.</span>
+            </h2>
+          </div>
+
+          <div className="relative mt-14">
+            {/* Desktop: linha do 1º ao 4º círculo, que se preenche com a rolagem (onde o navegador suporta) */}
+            <div aria-hidden="true" className="absolute left-5 right-[calc((100%_-_6rem)/4_-_1.25rem)] top-5 hidden h-px bg-border md:block">
+              <div className="scroll-progress-x h-full w-full bg-primary" />
+            </div>
+            <ol className="relative grid gap-10 md:grid-cols-4 md:gap-8">
+              {PASSOS.map((p, i) => (
+                <li key={p.title} className="reveal-on-scroll relative pl-16 md:pl-0 md:pt-16">
+                  {/* Celular: um trecho de linha entre cada círculo e o seguinte; o último passo não tem */}
+                  {i < PASSOS.length - 1 && (
+                    <span aria-hidden="true" className="absolute left-5 top-10 h-full w-px bg-border md:hidden">
+                      <span className="scroll-progress-y block h-full w-full bg-primary" />
+                    </span>
+                  )}
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-0 top-0 flex h-10 w-10 items-center justify-center rounded-full border border-primary bg-background font-serif text-xl italic text-primary-ink lining-nums ring-8 ring-background"
+                  >
+                    {i + 1}
+                  </span>
+                  <h3 className="font-serif text-2xl font-medium leading-tight">{p.title}</h3>
+                  <p className="mt-2 font-light leading-relaxed text-muted">{p.text}</p>
                 </li>
               ))}
-            </ul>
+            </ol>
           </div>
+        </section>
 
-          <div className="space-y-4">
-            <h3 className="eyebrow">Contato</h3>
-            <div className="space-y-1 text-sm">
-              <p className="font-medium">Belo Horizonte, MG</p>
-              <p className="text-muted font-light">Atendimento por agendamento</p>
-              <a href="tel:+5531985537919" className="flex min-h-11 items-center font-medium hover:text-primary-ink transition-colors">(31) 98553-7919</a>
+        {/* Portal de Evolução */}
+        <section className="mx-auto max-w-7xl px-5 pb-20 sm:px-8 sm:pb-28">
+          <div className="grid items-center gap-14 md:grid-cols-2">
+            {/* Ilustração fiel ao portal real (tratamentos, fotos no prontuário e contato), sem números nem dados de pacientes */}
+            <figure className="order-2 mx-auto w-full max-w-[19rem] md:order-1 md:max-w-[22rem]">
+              <TiltCard className="rounded-[2.5rem]">
+                <div aria-hidden="true" className="rounded-[2.5rem] border border-border bg-card p-3 shadow-2xl shadow-primary/10">
+                  <div className="min-h-[27rem] space-y-4 rounded-[1.75rem] bg-background p-5">
+                    <div className="flex items-center gap-2">
+                      <LogoMark className="h-8" />
+                      <span className="text-xs font-medium uppercase tracking-[0.2em] text-muted">Portal de Evolução</span>
+                    </div>
+                    <p className="pt-2 font-serif text-2xl font-light italic">Bem-vinda.</p>
+                    <div className="space-y-2">
+                      <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted">Meus tratamentos</p>
+                      <div className="flex items-center justify-between gap-4 rounded-[0.75rem] border border-border bg-card p-4">
+                        <div className="flex-1 space-y-2">
+                          <span className="block h-2.5 w-3/4 rounded-full bg-secondary" />
+                          <span className="block h-2 w-1/2 rounded-full bg-secondary" />
+                        </div>
+                        <CheckCircle2 className="h-5 w-5 shrink-0 text-border" />
+                      </div>
+                    </div>
+                    <div className="relative overflow-hidden rounded-[0.75rem] bg-[var(--lm-vinho)] p-4 text-[var(--lm-porcelana)]">
+                      <span className="block h-px w-8 bg-metal" />
+                      <p className="mt-2 font-serif text-lg font-light italic">Fotos de evolução</p>
+                      <p className="text-xs font-light">Ficam no seu prontuário.</p>
+                      <Camera className="absolute -bottom-3 -right-3 h-16 w-16 rotate-12 text-white/5" />
+                    </div>
+                    <div className="flex items-center justify-between gap-3 rounded-[0.75rem] border border-border bg-card p-4">
+                      <span className="flex items-center gap-3">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-secondary">
+                          <MessageCircle className="h-4 w-4 text-muted" />
+                        </span>
+                        <span className="text-sm font-medium">Falar com a equipe</span>
+                      </span>
+                      <ChevronRight className="h-4 w-4 text-primary-ink" />
+                    </div>
+                  </div>
+                </div>
+              </TiltCard>
+              <figcaption className="mt-4 text-center text-xs text-muted">Ilustração do Portal de Evolução, sem dados de pacientes.</figcaption>
+            </figure>
+
+            <div className="reveal-on-scroll order-1 space-y-6 md:order-2">
+              <p className="eyebrow">Portal de Evolução</p>
+              <h2 className="font-serif text-[length:var(--font-size-section)] font-light leading-tight">
+                Seu cuidado, <span className="italic">acompanhado de perto.</span>
+              </h2>
+              <p className="max-w-lg font-light leading-relaxed text-muted">
+                Um espaço individual para acompanhar os seus tratamentos e as sessões já feitas. O acesso é por um link de uso único que a clínica envia pelo WhatsApp.
+              </p>
+              <Link href="/portal" className={buttonClass({ variant: "outline", block: true, className: "group" })}>
+                Acessar meu portal
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </Link>
             </div>
           </div>
-        </div>
+        </section>
 
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 pt-10 mt-12 text-center border-t border-border">
-          <p className="text-xs font-medium uppercase tracking-[0.24em] text-muted">© 2026 Luh Moura Estética Avançada</p>
-          <div className="mt-4">
-            <x-selo className="text-xs text-muted">
-              <a href="https://wa.me/5531935027635" target="_blank" rel="noopener noreferrer" style={{ color: "inherit" }}>Desenvolvido por X Soluções Digitais</a>
-            </x-selo>
-            <SeloScript />
+        {/* Chamada final */}
+        <section className="px-5 pb-20 sm:px-8 sm:pb-28">
+          <div className="reveal-on-scroll relative mx-auto max-w-5xl overflow-hidden rounded-[2rem] glass-card px-6 py-14 text-center sm:rounded-[3rem] sm:px-14 sm:py-20">
+            <div aria-hidden="true" className="absolute inset-0 -z-10 mesh-bg" />
+            <h2 className="font-serif text-[length:var(--font-size-section)] font-light leading-tight">
+              Vamos <span className="italic">conversar?</span>
+            </h2>
+            <p className="mx-auto mt-4 max-w-lg font-light leading-relaxed text-muted">
+              Na avaliação, fazemos a anamnese, entendemos os seus objetivos e explicamos o que pode ser indicado para o seu caso.
+            </p>
+            <div className="mt-8 flex justify-center">
+              <a href={AGENDAR_URL} target="_blank" rel="noopener noreferrer" className={buttonClass({ size: "lg", block: true, className: "whitespace-nowrap" })}>
+                <WhatsappIcon className="h-5 w-5" />
+                Agendar avaliação
+                {NOVA_ABA}
+              </a>
+            </div>
+            <div className="mx-auto mt-8 flex max-w-xl flex-col items-center gap-4 text-sm text-muted sm:flex-row sm:items-start sm:justify-center sm:gap-10">
+              <a
+                href={CLINIC_MAPS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-11 items-start gap-2 text-left transition-colors hover:text-foreground"
+              >
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary-ink" />
+                <span>
+                  {CLINIC.address.street}, {CLINIC.address.district}
+                  <br />
+                  {CLINIC.address.city} ({CLINIC.address.state}) · <span className="whitespace-nowrap">{CLINIC.address.postalCode}</span>
+                  <span className="sr-only"> (abre o mapa em nova aba)</span>
+                </span>
+              </a>
+              <p className="flex items-start gap-2 text-left">
+                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary-ink" />
+                <span>
+                  {CLINIC.hours.map((h) => (
+                    <span key={h.label} className="block">
+                      {h.label}: {h.value}
+                    </span>
+                  ))}
+                </span>
+              </p>
+            </div>
           </div>
-        </div>
-      </footer>
+        </section>
+      </main>
+
+      <SiteFooter />
     </div>
-  );
-}
-
-function MessageConnection(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
-    </svg>
-  );
-}
-
-function ChevronRight(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="m9 18 6-6-6-6" />
-    </svg>
   );
 }

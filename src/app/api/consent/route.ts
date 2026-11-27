@@ -1,30 +1,14 @@
-import { NextRequest, NextResponse } from "next/server"
-import { auth } from "@/lib/auth"
-import { db } from "@/lib/db"
+import { NextResponse } from "next/server"
 
-const TERM_VERSION = "botox-2026-v1"
-
-export async function POST(request: NextRequest) {
-  const session = await auth()
-
-  if (!session?.user || session.user.role !== "PATIENT") {
-    return NextResponse.json({ error: "Não autorizado" }, { status: 403 })
-  }
-
-  const ipAddress =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    request.headers.get("x-real-ip") ??
-    "unknown"
-  const userAgent = request.headers.get("user-agent") ?? "unknown"
-
-  const consent = await db.consentLog.create({
-    data: {
-      patientId: session.user.id,
-      termVersion: TERM_VERSION,
-      ipAddress,
-      userAgent,
-    },
-  })
-
-  return NextResponse.json({ id: consent.id, acceptedAt: consent.acceptedAt })
+/*
+ * Aceite do termo de consentimento DESATIVADO.
+ * O termo anterior era um rascunho (procedimento fixo de toxina botulínica e texto provisório), e um aceite nele
+ * não vale como consentimento esclarecido. A rota volta quando houver um termo por procedimento aprovado pela
+ * responsável técnica e pelo jurídico, com nova TERM_VERSION. Enquanto isso, nenhum aceite é gravado.
+ */
+export async function POST() {
+  return NextResponse.json(
+    { error: "O termo de consentimento está em atualização." },
+    { status: 503, headers: { "Cache-Control": "no-store" } },
+  )
 }

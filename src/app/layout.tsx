@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Jost, Cormorant_Garamond } from "next/font/google";
 import "@/app/globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
+import { SITE_URL } from "@/lib/clinic";
+import { OG_IMAGE } from "@/lib/seo";
 
 // Identidade v1.0: Jost (textos, botões, rótulos) + Cormorant Garamond (títulos e frases)
 const jost = Jost({
@@ -20,7 +22,7 @@ const cormorant = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(SITE_URL),
   title: "Luh Moura | Estética Avançada",
   description: "Estética avançada com protocolos personalizados, tecnologia e acolhimento.",
   applicationName: "Luh Moura",
@@ -29,9 +31,10 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Luh Moura | Estética Avançada",
     description: "Estética avançada com protocolos personalizados, tecnologia e acolhimento.",
+    siteName: "Luh Moura Estética Avançada",
     locale: "pt_BR",
     type: "website",
-    images: [{ url: "/images/og-image.webp", width: 1200, height: 630, alt: "Luh Moura Estética Avançada" }],
+    images: [OG_IMAGE],
   },
 };
 

@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import { HelpCircle, MessageSquare, ChevronDown, Sparkles, Calendar, Wallet, Lock } from "lucide-react";
 import { MarketingNav } from "@/components/marketing-nav";
+import { SiteFooter } from "@/components/site-footer";
+import { pageMetadata } from "@/lib/seo";
 import { NoiseFilter } from "@/components/noise-filter";
 import { buttonClass } from "@/lib/ui";
+import { ACCESS_LINK_TTL_HOURS, clinicWhatsappUrl } from "@/lib/clinic";
 
-export const metadata: Metadata = {
-  title: "Dúvidas Frequentes | Luh Moura Estética Avançada",
-  description: "Tire suas dúvidas sobre procedimentos, agendamento, Portal de Evolução, formas de pagamento e privacidade na clínica da Dra. Luh Moura.",
-  openGraph: { title: "Dúvidas Frequentes | Luh Moura Estética Avançada", description: "Tire suas dúvidas sobre procedimentos, agendamento, Portal de Evolução, formas de pagamento e privacidade na clínica da Dra. Luh Moura." }
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Dúvidas frequentes sobre estética em BH | Luh Moura",
+  description: "Tire suas dúvidas sobre procedimentos, agendamento, Portal de Evolução e privacidade na clínica da Dra. Luh Moura, em Belo Horizonte.",
+  path: "/duvidas-frequentes",
+});
 
 const faqGroups = [
   {
@@ -16,24 +19,20 @@ const faqGroups = [
     icon: <Sparkles className="h-5 w-5 text-primary-ink" />,
     items: [
       {
-        q: "O que é harmonização facial?",
-        a: "É um conjunto de técnicas — como toxina botulínica, preenchimentos com ácido hialurônico e bioestimuladores de colágeno — que trabalham juntas para equilibrar as proporções do rosto, suavizar sinais de envelhecimento e realçar sua beleza natural, sempre respeitando a sua identidade."
-      },
-      {
         q: "Os procedimentos doem?",
-        a: "A maioria dos protocolos utiliza agulhas finas e, quando necessário, anestésicos tópicos para garantir o máximo conforto. O desconforto relatado costuma ser leve e rápido — durante a avaliação, explicamos detalhadamente o que esperar em cada técnica."
+        a: "Os procedimentos apresentados neste site são não invasivos, sem agulhas nem cortes. Na criolipólise, é comum sentir frio intenso e algum desconforto nos primeiros minutos, que tendem a diminuir à medida que a região fica menos sensível. No ultrassom microfocado, é comum sentir calor, pontadas ou desconforto durante os disparos, com intensidade que varia de pessoa para pessoa. Na avaliação, explicamos o que esperar de cada técnica, e durante a sessão você pode avisar a profissional a qualquer momento."
       },
       {
-        q: "Quanto tempo dura o resultado?",
-        a: "Varia de acordo com o protocolo: toxina botulínica e peelings costumam durar entre 4 e 6 meses, enquanto preenchimentos, skinboosters e bioestimuladores podem durar de 12 a 18 meses. Na sua avaliação, montamos um cronograma de manutenção personalizado."
+        q: "Quantas sessões são necessárias e quanto tempo duram os resultados?",
+        a: "Depende de cada pessoa. O número de sessões e o intervalo entre elas levam em conta a técnica, a região tratada e as suas características, e são definidos na avaliação, quando explicamos o que esperar no seu caso. A duração dos resultados também é influenciada por hábitos como alimentação, atividade física e mudanças de peso."
       },
       {
         q: "Quais cuidados devo ter após a sessão?",
-        a: "As orientações variam por procedimento, mas em geral recomendamos evitar exposição solar direta, atividades físicas intensas e consumo de álcool nas primeiras 24-48h. Você recebe um checklist completo de pós-cuidados ao final de cada sessão."
+        a: "As orientações variam conforme a técnica e a região tratada. Ao final de cada sessão, você recebe as recomendações para o seu caso e pode falar com a equipe pelo WhatsApp se tiver dúvidas ou notar alguma reação diferente do esperado."
       },
       {
         q: "Existem contraindicações?",
-        a: "Sim. Gestantes, lactantes, pessoas com doenças autoimunes ativas ou alergia a algum dos componentes utilizados podem ter restrições. Por isso, toda jornada começa com uma anamnese detalhada para garantir segurança total."
+        a: "Sim. Gestação, amamentação, algumas condições de saúde e alterações na pele da região a ser tratada podem impedir ou adiar um procedimento. Por isso, todo atendimento começa com uma avaliação individual e presencial, com anamnese, para verificar se a técnica é indicada para você."
       },
     ]
   },
@@ -43,19 +42,19 @@ const faqGroups = [
     items: [
       {
         q: "Como faço para agendar uma avaliação?",
-        a: "Basta entrar em contato pelo nosso WhatsApp VIP na página de Contato. Nossa equipe de concierge vai entender sua necessidade e encontrar o melhor horário para sua avaliação."
+        a: "Basta entrar em contato pelo nosso WhatsApp, na página de Contato. Nossa equipe vai entender sua necessidade e encontrar o melhor horário para sua avaliação."
       },
       {
         q: "Como funciona o acesso ao Portal de Evolução?",
-        a: "Não é necessário criar senha. Basta informar seu WhatsApp na tela de login que enviaremos um link seguro e exclusivo para você acessar seu portal — onde ficam seu histórico, fotos de evolução e planos de tratamento."
+        a: `Não é preciso criar senha. O acesso é individual: a clínica envia pelo WhatsApp um link só seu, que vale por ${ACCESS_LINK_TTL_HOURS} horas e funciona uma única vez. Quando precisar de um novo, é só pedir à clínica pelo WhatsApp, inclusive pelo botão da tela de login.`
       },
       {
         q: "Recebi um link de acesso por WhatsApp, e agora?",
-        a: "É só tocar no link recebido: você será autenticada automaticamente e direcionada ao seu Portal de Evolução. Por segurança, cada link é de uso único e expira após um período curto — se expirar, basta gerar um novo na tela de login."
+        a: `É só tocar no link para entrar no seu portal, sem senha. Ele vale por ${ACCESS_LINK_TTL_HOURS} horas e funciona uma única vez; se expirar ou já tiver sido usado, peça um novo à clínica pelo WhatsApp (o link novo cancela os anteriores). Por segurança, não compartilhe o link: quem o tiver consegue entrar no seu portal.`
       },
       {
-        q: "Posso acompanhar minhas fotos e evolução online?",
-        a: "Sim! No Portal de Evolução você acompanha o progresso dos seus protocolos, os registros fotográficos de cada sessão e o status dos seus planos de tratamento, tudo em um só lugar."
+        q: "O que eu encontro no Portal de Evolução?",
+        a: "No portal você acompanha os seus planos de tratamento: as sessões já realizadas, o total previsto e a situação de cada pagamento. As fotos clínicas ficam no seu prontuário, e você pode pedir à clínica para vê-las."
       },
     ]
   },
@@ -64,12 +63,8 @@ const faqGroups = [
     icon: <Wallet className="h-5 w-5 text-primary-ink" />,
     items: [
       {
-        q: "Quais formas de pagamento são aceitas?",
-        a: "Aceitamos PIX, cartão de crédito, cartão de débito e dinheiro. Você pode confirmar a melhor opção com nossa equipe no momento do agendamento ou da avaliação."
-      },
-      {
-        q: "É possível parcelar os planos de tratamento?",
-        a: "Sim, planos de tratamento com múltiplas sessões podem ser organizados em parcelas. O status de cada pagamento (pendente, pago ou parcial) fica visível no seu Portal de Evolução."
+        q: "Como funciona o pagamento?",
+        a: "As condições de pagamento são explicadas na avaliação, junto com o plano."
       },
     ]
   },
@@ -78,12 +73,16 @@ const faqGroups = [
     icon: <Lock className="h-5 w-5 text-primary-ink" />,
     items: [
       {
-        q: "Meus dados estão protegidos?",
-        a: "Sim. Seguimos rigorosamente a Lei Geral de Proteção de Dados (LGPD): seus dados pessoais, prontuários e imagens são armazenados com segurança e utilizados exclusivamente para o seu acompanhamento clínico."
+        q: "Como meus dados são protegidos?",
+        a: "Anamnese, prontuário e fotos clínicas são dados pessoais sensíveis pela Lei Geral de Proteção de Dados (LGPD). Usamos esses dados para o seu atendimento e para cumprir obrigações legais, e a sua imagem só é usada em divulgação com a sua autorização por escrito. O acesso ao portal é individual, por um link de uso único enviado pela clínica. As fotos clínicas não aparecem no site nem no portal, e cada visualização feita pela equipe no sistema fica registrada."
       },
       {
-        q: "Quem tem acesso ao meu prontuário e fotos?",
-        a: "Apenas a equipe responsável pelo seu atendimento. Antes de qualquer registro, solicitamos seu consentimento explícito — que pode ser revisado a qualquer momento pelo seu Portal de Evolução."
+        q: "Quem tem acesso ao meu prontuário e às minhas fotos?",
+        a: "A equipe da clínica, apenas para o seu atendimento. As empresas que hospedam o sistema e guardam os arquivos, e quem faz a manutenção técnica, também têm acesso técnico a esses dados, a serviço da clínica. Alguns desses serviços ficam fora do Brasil. As fotos são feitas para acompanhar o seu tratamento, com a sua autorização. Você também pode pedir à clínica para ver o seu prontuário ou receber uma cópia dele."
+      },
+      {
+        q: "Posso pedir para apagar meus dados ou retirar uma autorização?",
+        a: "O prontuário, com anamnese, registros dos atendimentos e fotos clínicas, é guardado por no mínimo 20 anos após o último registro, como determina a lei, e por isso não pode ser apagado a pedido. Já a autorização para usar a sua imagem em divulgação pode ser revogada a qualquer momento: basta avisar a clínica pelo WhatsApp."
       },
     ]
   },
@@ -103,14 +102,14 @@ export default function DuvidasFrequentes() {
   };
 
   return (
-    <div className="min-h-screen bg-background relative selection:bg-primary/20 mesh-bg pb-24">
+    <div className="min-h-screen bg-background relative selection:bg-primary/20 mesh-bg">
       <NoiseFilter />
 
       <MarketingNav label="Central de Ajuda" ctaHref="/contato" ctaLabel="Agendar" />
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <main className="container mx-auto px-6 pt-28 sm:pt-36 md:pt-48">
+      <main className="container mx-auto px-6 pb-24 pt-28 sm:pt-36 md:pt-48">
         <div className="max-w-4xl mx-auto space-y-24">
 
           <header className="max-w-2xl mx-auto text-center space-y-8 sda-reveal">
@@ -122,7 +121,7 @@ export default function DuvidasFrequentes() {
               Dúvidas <br />
               <span className="text-gradient-rose italic">Frequentes.</span>
             </h1>
-            <p className="text-lg sm:text-xl text-muted-foreground font-light leading-relaxed">
+            <p className="text-lg sm:text-xl text-muted font-light leading-relaxed">
               Reunimos as perguntas mais comuns sobre procedimentos, agendamento, pagamentos e privacidade. Não encontrou o que procurava? Fale com a gente.
             </p>
           </header>
@@ -143,7 +142,7 @@ export default function DuvidasFrequentes() {
                       {item.q}
                       <ChevronDown className="h-5 w-5 text-primary-ink shrink-0 transition-transform group-open:rotate-180" />
                     </summary>
-                    <p className="px-8 pb-8 text-sm text-muted-foreground font-light leading-relaxed opacity-80">
+                    <p className="px-8 pb-8 text-sm text-muted font-light leading-relaxed">
                       {item.a}
                     </p>
                   </details>
@@ -155,9 +154,9 @@ export default function DuvidasFrequentes() {
           {/* CTA */}
           <section className="glass-card rounded-[4rem] p-8 sm:p-12 md:p-20 text-center space-y-8 sda-reveal">
             <h3 className="font-serif text-4xl font-medium">Ainda com dúvidas?</h3>
-            <p className="text-muted-foreground font-light leading-relaxed max-w-md mx-auto">Nossa equipe de concierge está pronta para te ajudar diretamente pelo WhatsApp.</p>
+            <p className="text-muted font-light leading-relaxed max-w-md mx-auto">Nossa equipe está pronta para te ajudar pelo WhatsApp.</p>
             <a
-              href="https://wa.me/5531985537919"
+              href={clinicWhatsappUrl()}
               target="_blank"
               rel="noopener noreferrer"
               className={buttonClass({ size: "lg", block: true })}
@@ -169,6 +168,7 @@ export default function DuvidasFrequentes() {
 
         </div>
       </main>
+      <SiteFooter />
     </div>
   );
 }

@@ -25,8 +25,8 @@ export function MarketingNav({ label, ctaHref, ctaLabel }: MarketingNavProps) {
         </Link>
 
         <Link href="/" className="flex min-h-11 min-w-0 items-center gap-3 rounded-lg" aria-label={`Luh Moura · ${label}`}>
-          <Logo variant="monograma" className="h-9 md:hidden" priority />
-          <Logo variant="horizontal" className="hidden h-[50px] md:inline-block" priority />
+          <Logo variant="monograma" className="h-9 md:hidden" />
+          <Logo variant="horizontal" className="hidden h-[50px] md:inline-block" />
           <span className="hidden lg:inline border-l border-border pl-3 text-xs font-medium uppercase tracking-[0.24em] text-muted truncate">
             {label}
           </span>

@@ -217,7 +217,7 @@ function LoginContent() {
 
         <div className="pt-4 text-center border-t border-primary/5">
           <p className="text-xs text-muted uppercase tracking-[0.3em] font-medium">
-            Privacidade Garantida & LGPD Compliant
+            Acesso individual e protegido
           </p>
         </div>
       </div>

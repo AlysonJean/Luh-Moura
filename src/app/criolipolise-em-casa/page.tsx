@@ -3,22 +3,24 @@ import Link from "next/link";
 import Image from "next/image";
 import { Home, Lock, HeartHandshake, Snowflake, MessageSquare, CheckCircle2, ChevronDown, Sparkles, Cpu, Waves, Zap, Lightbulb, Thermometer } from "lucide-react";
 import { MarketingNav } from "@/components/marketing-nav";
+import { SiteFooter } from "@/components/site-footer";
+import { pageMetadata } from "@/lib/seo";
 import { NoiseFilter } from "@/components/noise-filter";
 import { buttonClass } from "@/lib/ui";
+import { CLINIC, clinicWhatsappUrl } from "@/lib/clinic";
 
-export const metadata: Metadata = {
-  title: "Criolipólise em Casa | Luh Moura Estética Avançada",
-  description: "Criolipólise profissional no conforto da sua casa, em Belo Horizonte. Agende uma avaliação gratuita e sem compromisso com nossa equipe.",
-  openGraph: { title: "Criolipólise em Casa | Luh Moura Estética Avançada", description: "Criolipólise profissional no conforto da sua casa, em Belo Horizonte. Agende uma avaliação gratuita e sem compromisso com nossa equipe." }
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Criolipólise em casa em BH: atendimento a domicílio",
+  description: "Criolipólise em casa em Belo Horizonte: a sessão acontece após avaliação individual e anamnese. Agende sua avaliação pelo WhatsApp.",
+  path: "/criolipolise-em-casa",
+});
 
-const whatsappMessage = encodeURIComponent("Olá! Vi a página de Criolipólise em Casa e quero agendar minha avaliação gratuita.");
-const whatsappHref = `https://wa.me/5531985537919?text=${whatsappMessage}`;
+const whatsappHref = clinicWhatsappUrl("Olá! Vi a página de Criolipólise em Casa e gostaria de agendar uma avaliação.");
 
 const beneficios = [
   {
     title: "Comodidade",
-    description: "Sem deslocamento, sem trânsito e sem sala de espera. A sessão acontece no seu horário, no seu espaço.",
+    description: "Sem deslocamento, sem trânsito e sem sala de espera. A sessão é marcada em um horário combinado com você e acontece no seu espaço.",
     icon: <Home className="h-6 w-6 text-primary-ink" />
   },
   {
@@ -28,61 +30,65 @@ const beneficios = [
   },
   {
     title: "Atenção Individual",
-    description: "Atendimento dedicado a você, sem pressa, com tempo para tirar todas as suas dúvidas com a especialista.",
+    description: "Atendimento dedicado a você, sem pressa, com tempo para tirar todas as suas dúvidas.",
     icon: <HeartHandshake className="h-6 w-6 text-primary-ink" />
   }
 ];
 
 const techFeatures = [
   {
-    title: "Criolipólise de Precisão",
-    description: "As placas resfriam a região tratada a -10°C, com controle de temperatura em tempo real exibido na tela touch e aquecimento gradual ao final da sessão, para mais segurança e conforto.",
+    title: "Criolipólise",
+    description: "O resfriamento controlado das placas atua sobre a gordura localizada, com aquecimento gradual da região ao final da sessão.",
     icon: <Snowflake className="h-6 w-6 text-primary-ink" />
   },
   {
     title: "Ultracavitação",
-    description: "Ondas de ultrassom de alta frequência atuam sobre as células de gordura, auxiliando na remodelação do contorno corporal de forma não invasiva.",
+    description: "Ultrassom que atua sobre a gordura localizada e pode auxiliar na melhora do contorno corporal, de forma não invasiva.",
     icon: <Waves className="h-6 w-6 text-primary-ink" />
   },
   {
-    title: "Ondas de Choque (PSW)",
-    description: "Ondas de choque piezoelétricas estimulam a regeneração celular, contribuindo para a melhora da textura da pele e do aspecto da celulite.",
+    title: "Ondas de choque",
+    description: "Ondas acústicas aplicadas na região, que podem contribuir para a melhora da textura da pele e do aspecto da celulite.",
     icon: <Zap className="h-6 w-6 text-primary-ink" />
   },
   {
-    title: "Luz LED",
-    description: "Fototerapia que estimula a produção de colágeno, contribuindo para uma pele com aspecto mais viçoso e uniforme.",
+    title: "LED",
+    description: "Fototerapia que pode estimular a produção de colágeno e contribuir para uma pele de aspecto mais uniforme.",
     icon: <Lightbulb className="h-6 w-6 text-primary-ink" />
   },
 ];
 
 const passos = [
-  "Você entra em contato pelo WhatsApp e agenda sua avaliação gratuita.",
-  "Nossa especialista faz uma anamnese completa para entender suas necessidades e indicar as áreas adequadas.",
-  "A sessão é realizada no conforto da sua casa, com equipamento profissional e os protocolos de segurança de uma clínica.",
-  "Você recebe orientações de pós-sessão e um cronograma de acompanhamento personalizado.",
+  "Você chama a clínica no WhatsApp e agenda sua avaliação.",
+  "Na avaliação presencial, antes da primeira sessão, fazemos a anamnese, examinamos a região e explicamos se o procedimento é indicado para você, com as contraindicações e os cuidados.",
+  "A sessão acontece na sua casa, seguindo os protocolos de biossegurança da clínica: higienização do aparelho e orientações antes e depois da sessão.",
+  "Você recebe as orientações de pós-sessão e um plano de acompanhamento individual.",
 ];
 
 const faqItems = [
   {
     q: "A criolipólise em casa é segura?",
-    a: "Sim. Utilizamos equipamento profissional e seguimos os mesmos protocolos de avaliação e segurança de um atendimento em clínica — toda sessão começa com uma anamnese individual."
+    a: "É um procedimento não invasivo, feito somente após avaliação e anamnese, seguindo os protocolos de biossegurança da clínica. Como todo procedimento estético, tem contraindicações e cuidados, que explicamos antes da sessão, e pode causar reações passageiras na região, como vermelhidão ou dormência. Em casos raros, podem ocorrer complicações, como queimadura pelo frio ou aumento da gordura na região tratada (hiperplasia adiposa paradoxal). Por isso a sessão só acontece depois da avaliação e segue as orientações do fabricante do aparelho. Se a avaliação mostrar que não é indicado para você, a sessão não é feita."
   },
   {
     q: "Dói?",
-    a: "A maioria das pessoas relata apenas uma sensação de frio intenso nos primeiros minutos, que se torna mais confortável conforme a área perde sensibilidade temporariamente."
+    a: "É comum sentir frio intenso e algum desconforto nos primeiros minutos, que costumam diminuir à medida que a região fica temporariamente menos sensível. A sensação varia de pessoa para pessoa."
   },
   {
     q: "Quantas sessões são necessárias?",
-    a: "Varia de pessoa para pessoa e da área tratada. Na sua avaliação, a especialista monta um cronograma personalizado para o seu caso."
+    a: "Depende de cada pessoa e da região tratada. A quantidade é definida na avaliação, em um plano individual para o seu caso."
   },
   {
     q: "Quando começo a notar mudanças?",
-    a: "O processo é gradual: o organismo processa as células tratadas ao longo das semanas seguintes à sessão, com mudanças percebidas progressivamente."
+    a: "O processo é gradual: nas semanas seguintes à sessão, o organismo processa aos poucos as células de gordura atingidas pelo frio. O tempo e a intensidade das mudanças variam de pessoa para pessoa."
+  },
+  {
+    q: "Criolipólise emagrece?",
+    a: "Não. A criolipólise é voltada para a gordura localizada e não é um tratamento para perda de peso. Ela não substitui alimentação equilibrada nem atividade física."
   },
   {
     q: "Como faço para agendar?",
-    a: "Toque no botão de WhatsApp nesta página e fale com nossa equipe — a avaliação inicial é gratuita e sem compromisso."
+    a: "Toque no botão de WhatsApp nesta página e fale com a nossa equipe para agendar sua avaliação. O atendimento é feito com hora marcada, conforme a disponibilidade da agenda."
   },
 ];
 
@@ -98,14 +104,14 @@ export default function CriolipoliseEmCasa() {
   };
 
   return (
-    <div className="min-h-screen bg-background relative selection:bg-primary/20 mesh-bg pb-24">
+    <div className="min-h-screen bg-background relative selection:bg-primary/20 mesh-bg">
       <NoiseFilter />
 
       <MarketingNav label="Atendimento Domiciliar" ctaHref="#agendar" ctaLabel="Agendar" />
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <main className="container mx-auto px-6 pt-28 sm:pt-36 md:pt-48">
+      <main className="container mx-auto px-6 pb-24 pt-28 sm:pt-36 md:pt-48">
         <div className="max-w-6xl mx-auto space-y-32">
 
           {/* Hero */}
@@ -113,14 +119,14 @@ export default function CriolipoliseEmCasa() {
             <div className="text-center lg:text-left space-y-10">
               <div className="inline-flex items-center gap-3 rounded-full border border-primary/20 bg-card px-6 py-2.5 text-xs font-medium uppercase tracking-[0.3em] text-primary-ink shadow-sm">
                 <Home className="h-3.5 w-3.5" />
-                Novidade: Atendimento Domiciliar
+                Atendimento Domiciliar
               </div>
               <h1 className="font-serif text-[length:var(--font-size-hero)] font-light leading-[0.95] text-foreground">
                 Criolipólise <br />
                 <span className="text-gradient-rose italic">no conforto da sua casa.</span>
               </h1>
-              <p className="text-lg sm:text-xl text-muted-foreground font-light leading-relaxed max-w-xl mx-auto lg:mx-0">
-                Tecnologia profissional para redução de gordura localizada, com toda a privacidade e comodidade de receber nossa especialista no conforto do seu lar, em Belo Horizonte.
+              <p className="text-lg sm:text-xl text-muted font-light leading-relaxed max-w-xl mx-auto lg:mx-0">
+                Uma tecnologia não invasiva que pode contribuir para a redução da gordura localizada, com a privacidade e a comodidade do atendimento na sua casa, em Belo Horizonte.
               </p>
               <div className="flex flex-col items-center lg:items-start gap-4">
                 <a
@@ -130,15 +136,15 @@ export default function CriolipoliseEmCasa() {
                   className={buttonClass({ size: "lg", block: true })}
                 >
                   <MessageSquare className="h-5 w-5" />
-                  Quero Minha Avaliação Gratuita
+                  Agendar minha avaliação
                 </a>
-                <p className="text-xs font-medium uppercase tracking-[0.3em] text-muted-foreground">
+                <p className="text-xs font-medium uppercase tracking-[0.3em] text-muted">
                   Atendimento por agendamento • Vagas conforme disponibilidade
                 </p>
               </div>
             </div>
             <div className="relative aspect-[4/3] max-w-lg w-full mx-auto rounded-[3rem] overflow-hidden shadow-2xl shadow-primary/10">
-              <Image src="/images/cta-banner.webp" alt="Ambiente acolhedor para sua sessão em casa" fill sizes="(min-width: 1024px) 560px, 100vw" className="object-cover" priority />
+              <Image src="/images/cta-banner.webp" alt="" fill sizes="(min-width: 1024px) 560px, 100vw" className="object-cover" priority />
             </div>
           </section>
 
@@ -154,8 +160,8 @@ export default function CriolipoliseEmCasa() {
                 O que é a <br />
                 <span className="text-gradient-rose italic">Criolipólise?</span>
               </h2>
-              <p className="text-muted-foreground font-light leading-relaxed text-lg max-w-xl mx-auto lg:mx-0">
-                A criolipólise é uma tecnologia não invasiva que utiliza o resfriamento controlado para atuar sobre as células de gordura localizada. Nas semanas seguintes, o organismo processa naturalmente essas células, podendo reduzir gradualmente as medidas da região tratada — sem cortes, agulhas ou anestesia, e com retorno imediato à rotina.
+              <p className="text-muted font-light leading-relaxed text-lg max-w-xl mx-auto lg:mx-0">
+                A criolipólise é uma tecnologia não invasiva que usa o resfriamento controlado para atuar sobre as células de gordura localizada. Nas semanas seguintes, o organismo processa naturalmente essas células, o que pode contribuir para a redução gradual das medidas da região tratada. Não envolve cortes, agulhas nem anestesia e, em geral, a rotina pode ser retomada logo depois, conforme a orientação recebida. O resultado varia de pessoa para pessoa.
               </p>
             </div>
           </section>
@@ -169,20 +175,17 @@ export default function CriolipoliseEmCasa() {
               </div>
               <h2 className="font-serif text-[length:var(--font-size-section)] font-light leading-[1.05]">
                 Tecnologia <br />
-                <span className="text-gradient-rose italic">Kryoplatten 4 em 1.</span>
+                <span className="text-gradient-rose italic">4 em 1.</span>
               </h2>
-              <p className="text-muted-foreground font-light leading-relaxed text-lg max-w-xl mx-auto">
-                Levamos até você o mesmo equipamento de alta performance utilizado em clínicas especializadas: criolipólise, ultracavitação, ondas de choque e luz LED em um único aparelho, com monitoramento de temperatura em tempo real.
+              <p className="text-muted font-light leading-relaxed text-lg max-w-xl mx-auto">
+                Levamos até você um aparelho 4 em 1 com criolipólise, ultracavitação, ondas de choque e LED. A avaliação define quais dessas tecnologias usar e em quais regiões. Cada uma tem contraindicações e pode causar efeitos adversos, que explicamos antes de usar.
               </p>
             </div>
             <div className="grid lg:grid-cols-2 gap-16 items-center">
-              <div className="grid grid-cols-2 gap-6">
-                <div className="relative aspect-[3/4] rounded-[2rem] overflow-hidden shadow-2xl shadow-primary/10">
-                  <Image src="/images/kryoplatten-device.webp" alt="Equipamento Kryoplatten utilizado nas sessões" fill sizes="(min-width: 1024px) 280px, 45vw" className="object-cover" />
-                </div>
-                <div className="relative aspect-[3/4] rounded-[2rem] overflow-hidden shadow-2xl shadow-primary/10 mt-12">
-                  <Image src="/images/kryoplatten-applicators.webp" alt="Aplicadores de criolipólise do equipamento Kryoplatten" fill sizes="(min-width: 1024px) 280px, 45vw" className="object-cover" />
-                </div>
+              {/* Imagem só decorativa (sem aparelho nem marca): aparece a partir do desktop para não alongar a página no celular.
+                  O recorte quadrado preso ao topo esconde a marca d'água do canto inferior do arquivo (1000×1241). */}
+              <div className="hidden lg:block relative aspect-square w-full max-w-md mx-auto rounded-[2rem] overflow-hidden shadow-2xl shadow-primary/10">
+                <Image src="/images/body-sculpt.webp" alt="" fill sizes="448px" className="object-cover object-top" />
               </div>
               <div className="space-y-10">
                 {techFeatures.map((feature, i) => (
@@ -192,7 +195,7 @@ export default function CriolipoliseEmCasa() {
                     </div>
                     <div className="space-y-1.5">
                       <h3 className="font-serif text-lg font-medium">{feature.title}</h3>
-                      <p className="text-muted-foreground text-sm leading-relaxed font-light opacity-80">{feature.description}</p>
+                      <p className="text-muted text-sm leading-relaxed font-light">{feature.description}</p>
                     </div>
                   </div>
                 ))}
@@ -200,8 +203,8 @@ export default function CriolipoliseEmCasa() {
             </div>
             <div className="glass-card rounded-[3rem] p-10 md:p-12 flex flex-col md:flex-row items-center gap-8 text-center md:text-left">
               <Thermometer className="h-12 w-12 text-primary-ink shrink-0" />
-              <p className="text-muted-foreground font-light leading-relaxed">
-                Tela touch de 8&quot; monitora a temperatura da pele em tempo real durante toda a sessão, com aquecimento gradual ao final do procedimento — indicado para todos os tipos de pele.
+              <p className="text-muted font-light leading-relaxed">
+                A temperatura é acompanhada na tela do aparelho durante toda a sessão. A indicação para a sua pele e para cada região é definida na avaliação.
               </p>
             </div>
           </section>
@@ -225,7 +228,7 @@ export default function CriolipoliseEmCasa() {
                     {b.icon}
                   </div>
                   <h3 className="font-serif text-2xl font-medium">{b.title}</h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed font-light opacity-80">{b.description}</p>
+                  <p className="text-muted text-sm leading-relaxed font-light">{b.description}</p>
                 </div>
               ))}
             </div>
@@ -242,7 +245,7 @@ export default function CriolipoliseEmCasa() {
                   <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0 text-primary-ink font-medium text-sm">
                     {i + 1}
                   </div>
-                  <p className="text-muted-foreground font-light leading-relaxed pt-1.5">{passo}</p>
+                  <p className="text-muted font-light leading-relaxed pt-1.5">{passo}</p>
                 </div>
               ))}
             </div>
@@ -252,18 +255,18 @@ export default function CriolipoliseEmCasa() {
           <section className="grid lg:grid-cols-2 gap-16 items-center sda-reveal">
             <div className="space-y-6">
               <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-light leading-[1.1]">Vale para <br /><span className="text-gradient-rose italic">todo mundo?</span></h2>
-              <p className="text-muted-foreground font-light leading-relaxed text-lg">
-                A criolipólise é indicada para gordura localizada em pessoas com boa saúde geral. Gestantes, lactantes e pessoas com determinadas condições de saúde podem ter restrições — por isso, toda sessão começa com uma avaliação individual para confirmar se o procedimento é adequado para você.
+              <p className="text-muted font-light leading-relaxed text-lg">
+                A criolipólise é indicada para gordura localizada em pessoas com boa saúde geral. Gestantes, lactantes e pessoas com determinadas condições de saúde podem ter restrições — por isso, a primeira sessão só acontece depois de uma avaliação individual, para confirmar se o procedimento é adequado para você.
               </p>
             </div>
             <div className="glass-card rounded-[3rem] p-10 space-y-4 border-primary/5">
               <CheckCircle2 className="h-10 w-10 text-primary-ink" />
-              <h3 className="font-serif text-xl font-medium">Quem vai te atender</h3>
-              <p className="text-muted-foreground text-sm font-light leading-relaxed opacity-80">
-                O atendimento é conduzido pela equipe especializada da Dra. Luh Moura, biomédica e esteticista.
+              <h3 className="font-serif text-xl font-medium">Responsável pelo atendimento</h3>
+              <p className="text-muted text-sm font-light leading-relaxed">
+                O atendimento segue os protocolos da clínica, sob a responsabilidade da {CLINIC.professional}, {CLINIC.profession.toLowerCase()}.
               </p>
               <Link href="/quem-somos" className="inline-flex min-h-11 items-center text-primary-ink font-medium uppercase text-xs tracking-widest underline underline-offset-4">
-                Conhecer a equipe
+                Conhecer a {CLINIC.professional}
               </Link>
             </div>
           </section>
@@ -278,7 +281,7 @@ export default function CriolipoliseEmCasa() {
                     {item.q}
                     <ChevronDown className="h-5 w-5 text-primary-ink shrink-0 transition-transform group-open:rotate-180" />
                   </summary>
-                  <p className="px-8 pb-8 text-sm text-muted-foreground font-light leading-relaxed opacity-80">
+                  <p className="px-8 pb-8 text-sm text-muted font-light leading-relaxed">
                     {item.a}
                   </p>
                 </details>
@@ -289,8 +292,8 @@ export default function CriolipoliseEmCasa() {
           {/* CTA Final */}
           <section id="agendar" className="glass-card rounded-[4rem] p-8 sm:p-12 md:p-20 text-center space-y-8 sda-reveal">
             <h3 className="font-serif text-4xl font-medium">Pronta para começar?</h3>
-            <p className="text-muted-foreground font-light leading-relaxed max-w-md mx-auto">
-              Fale agora com nossa equipe pelo WhatsApp e agende sua avaliação gratuita, sem compromisso.
+            <p className="text-muted font-light leading-relaxed max-w-md mx-auto">
+              Fale com a nossa equipe pelo WhatsApp e agende sua avaliação. É nela que confirmamos se a criolipólise é indicada para você.
             </p>
             <a
               href={whatsappHref}
@@ -305,6 +308,7 @@ export default function CriolipoliseEmCasa() {
 
         </div>
       </main>
+      <SiteFooter />
     </div>
   );
 }

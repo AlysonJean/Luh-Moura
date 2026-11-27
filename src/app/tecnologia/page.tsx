@@ -1,59 +1,58 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { Cpu, Activity, ShieldCheck, ChevronRight } from "lucide-react";
+import { Cpu, Check, ChevronRight } from "lucide-react";
 import { MarketingNav } from "@/components/marketing-nav";
+import { SiteFooter } from "@/components/site-footer";
+import { pageMetadata } from "@/lib/seo";
 import { NoiseFilter } from "@/components/noise-filter";
+import { ACCESS_LINK_TTL_HOURS } from "@/lib/clinic";
 
-export const metadata: Metadata = {
-  title: "Tecnologia | Luh Moura Estética Avançada",
-  description: "Equipamentos de última geração como Ultraformer MPT e Morpheus8 para resultados de alta performance.",
-  openGraph: { title: "Tecnologia | Luh Moura Estética Avançada", description: "Equipamentos de última geração como Ultraformer MPT e Morpheus8 para resultados de alta performance." }
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Tecnologias estéticas não invasivas em BH | Luh Moura",
+  description: "Ultrassom microfocado para o rosto e ultrassom macrofocado para o corpo, sem cortes nem agulhas, em Belo Horizonte. Indicação após avaliação.",
+  path: "/tecnologia",
+});
 
 export default function Tecnologia() {
+  // Nome técnico, sem marca de aparelho e sem foto do equipamento. As imagens são só decorativas (alt vazio).
   const assets = [
     {
-      name: "Ultraformer MPT",
-      category: "Lifting Não Invasivo",
-      description: "A última evolução em ultrassom micro e macrofocado. Atua nas camadas mais profundas para um efeito de lifting imediato e duradouro.",
-      tag: "Destaque",
-      image: "/images/ultraformer-mpt.webp"
+      name: "Ultrassom microfocado",
+      category: "Flacidez e contorno",
+      description: "O ultrassom é concentrado em pontos das camadas mais profundas da pele, sem cortes nem agulhas, e pode estimular a produção de colágeno. Também pode auxiliar no tratamento da flacidez e no contorno do rosto, com resposta gradual, que varia de pessoa para pessoa.",
+      tag: "Facial",
+      image: "/images/facial-heritage.webp"
     },
     {
-      name: "Morpheus8",
-      category: "Remodelamento Adiposo",
-      description: "Radiofrequência microagulhada de elite. Estimula o colágeno de forma profunda, tratando flacidez e textura da pele simultaneamente.",
-      tag: "Elite Tech",
-      image: "/images/morpheus8.webp"
-    },
-    {
-      name: "Scizer",
-      category: "Contorno Corporal",
-      description: "Tecnologia HIFU focada na redução de gordura localizada com precisão milimétrica e resfriamento integrado para máximo conforto.",
-      tag: "Body Precision",
-      image: "/images/scizer-hifu.webp"
+      name: "Ultrassom macrofocado",
+      category: "Gordura localizada",
+      description: "O ultrassom é concentrado nas camadas mais profundas, onde se acumula a gordura localizada, sem cortes nem agulhas, e pode auxiliar no tratamento dessa gordura. A resposta varia de pessoa para pessoa.",
+      tag: "Corporal",
+      image: "/images/body-sculpt.webp"
     }
   ];
 
+  const facts = ["Não invasivo", "Indicação após avaliação"];
+
   return (
-    <div className="min-h-screen bg-background relative selection:bg-primary/20 mesh-bg pb-24">
+    <div className="min-h-screen bg-background relative selection:bg-primary/20 mesh-bg">
       <NoiseFilter />
 
-      <MarketingNav label="Alquimia Moderna" ctaHref="/contato" ctaLabel="Agendar" />
+      <MarketingNav label="Tecnologia" ctaHref="/contato" ctaLabel="Agendar" />
 
-      <main className="container mx-auto px-6 pt-28 sm:pt-36 md:pt-48">
+      <main className="container mx-auto px-6 pb-24 pt-28 sm:pt-36 md:pt-48">
         <header className="max-w-3xl mb-32 sda-reveal">
            <div className="inline-flex items-center gap-2 mb-6 text-xs font-medium uppercase tracking-[0.4em] text-primary-ink">
               <Cpu className="h-4 w-4" />
-              Alta Performance Clínica
+              Ultrassom focado
            </div>
            <h1 className="font-serif text-[length:var(--font-size-section)] font-light leading-[1.05] text-foreground mb-10">
-              Onde a Tecnologia <br />
-              <span className="text-gradient-rose italic">se torna Magia.</span>
+              Tecnologia com <br />
+              <span className="text-gradient-rose italic">critério.</span>
            </h1>
            <p className="text-lg sm:text-xl text-muted-foreground font-light leading-relaxed">
-              Investimos no que há de mais disruptivo no mercado global. Cada equipamento em nossa clínica foi selecionado por sua capacidade de entregar resultados seguros e transformadores.
+              Trabalhamos com dois tipos de ultrassom focado: o microfocado, para o rosto, e o macrofocado, para o corpo. Nenhum deles é indicado sem avaliação individual, e os resultados variam de pessoa para pessoa.
            </p>
         </header>
 
@@ -64,22 +63,20 @@ export default function Tecnologia() {
                     <div className="inline-flex px-4 py-2 rounded-full bg-primary/10 text-primary-ink text-xs font-medium uppercase tracking-widest">
                        {asset.tag}
                     </div>
-                    <h2 className="font-serif text-5xl font-light">{asset.name}</h2>
-                    <p className="text-lg font-light text-muted-foreground leading-relaxed opacity-80">{asset.description}</p>
-                    <div className="flex items-center gap-8 pt-4">
-                       <div className="flex items-center gap-2 text-xs font-medium text-foreground">
-                          <Activity className="h-4 w-4 text-primary-ink" />
-                          Certificado FDA
-                       </div>
-                       <div className="flex items-center gap-2 text-xs font-medium text-foreground">
-                          <ShieldCheck className="h-4 w-4 text-primary-ink" />
-                          Segurança Total
-                       </div>
-                    </div>
+                    <h2 className="font-serif text-4xl sm:text-5xl font-light">{asset.name}</h2>
+                    <p className="text-lg font-light text-muted-foreground leading-relaxed">{asset.description}</p>
+                    <ul className="flex flex-wrap items-center gap-x-8 gap-y-3 pt-4">
+                       {facts.map((fact) => (
+                          <li key={fact} className="flex items-center gap-2 text-xs font-medium text-foreground">
+                             <Check className="h-4 w-4 text-primary-ink" />
+                             {fact}
+                          </li>
+                       ))}
+                    </ul>
                  </div>
-                 <div className="flex-1 flex justify-center">
+                 <div className="flex-1 flex justify-center w-full">
                     <div className="relative h-64 w-full md:w-80 rounded-[3rem] overflow-hidden border border-primary/5 shadow-xl shadow-primary/5 group-hover:scale-[1.02] transition-transform duration-700">
-                       <Image src={asset.image} alt={asset.name} fill sizes="(min-width: 768px) 320px, 100vw" className="object-cover" />
+                       <Image src={asset.image} alt="" fill sizes="(min-width: 768px) 320px, 100vw" className="object-cover" />
                        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-transparent" />
                        <div className="absolute bottom-8 left-0 right-0 text-center">
                           <span className="text-xs font-medium uppercase tracking-[0.4em] text-white mb-4 block">{asset.category}</span>
@@ -91,15 +88,16 @@ export default function Tecnologia() {
            ))}
         </section>
 
-        {/* Integration Teaser */}
+        {/* Portal de Evolução: descreve só o que o portal mostra hoje */}
         <section className="mt-40 text-center space-y-12 sda-reveal">
-           <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-light leading-[1.1] max-w-2xl mx-auto">Tudo controlado pela palma da sua mão.</h2>
-           <p className="text-muted-foreground font-light leading-relaxed max-w-xl mx-auto">No nosso portal, você acompanha cada parâmetro tecnológico utilizado em seus protocolos e visualiza sua evolução em alta definição.</p>
+           <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-light leading-[1.1] max-w-2xl mx-auto">Acompanhe seu tratamento pelo celular.</h2>
+           <p className="text-muted-foreground font-light leading-relaxed max-w-xl mx-auto">No Portal de Evolução, você confere seus tratamentos e quantas sessões já foram feitas. O acesso é individual, por um link de uso único que a clínica envia pelo WhatsApp e que vale por {ACCESS_LINK_TTL_HOURS}&nbsp;horas.</p>
            <Link href="/login" className="group inline-flex min-h-11 items-center gap-3 text-primary-ink font-medium uppercase text-xs tracking-widest">
-              Acesse seu histórico tecnológico <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-2" />
+              Acessar o portal <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-2" />
            </Link>
         </section>
       </main>
+      <SiteFooter />
     </div>
   );
 }

@@ -176,7 +176,7 @@ export function ImageAnnotator({ patientId, patientName }: ImageAnnotatorProps) 
             type="text"
             value={procedureName}
             onChange={(e) => { setProcedureName(e.target.value); setSaveState('idle'); }}
-            placeholder="Procedimento realizado (ex: Botox - Glabela)"
+            placeholder="Procedimento realizado (ex.: Criolipólise - abdômen)"
             className="w-full rounded-xl border border-border bg-secondary/30 px-4 py-3 text-sm font-medium outline-none focus:border-primary transition-all"
           />
 

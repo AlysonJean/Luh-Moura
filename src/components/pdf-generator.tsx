@@ -8,14 +8,13 @@ import { buttonClass } from "@/lib/ui";
 
 export function PDFGenerator() {
   const mockData = {
-    patientName: "Mariana Silva",
+    patientName: "Paciente exemplo",
     date: new Date().toLocaleDateString('pt-BR'),
     items: [
-      { description: "Aplicação de Toxina Botulínica (3 áreas)", value: "R$ 1.200,00" },
-      { description: "Bioestimulador de Colágeno", value: "R$ 2.400,00" },
-      { description: "Preenchimento Labial (1ml)", value: "R$ 1.600,00" },
+      { description: "Criolipólise · abdômen (4 sessões)", value: "A definir" },
+      { description: "Ultrassom microfocado · rosto (1 sessão)", value: "A definir" },
     ],
-    total: "R$ 5.200,00"
+    total: "A definir"
   };
 
   return (

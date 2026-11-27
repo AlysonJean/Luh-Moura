@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @plugin "tailwindcss-animate";
 @custom-variant dark (&:where(.dark, .dark *));
+/* Celular deitado e tablet pequeno deitado (768 a 1023px de largura, em paisagem): telas baixas que pedem o topo em duas colunas */
+@custom-variant deitado (@media (orientation: landscape) and (min-width: 48rem) and (max-width: 63.99rem));
 
 @theme {
   --color-background: var(--background);
@@ -22,18 +24,26 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
 
-  /* Identidade v1.0: Cormorant Garamond nos títulos, Jost nos textos */
-  --font-sans: var(--font-jost), "Jost", "Helvetica Neue", Arial, sans-serif;
-  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
   /* Mobile-first: o valor mínimo do clamp é o do celular */
   --font-size-hero: clamp(2.75rem, 9vw + 0.5rem, 7.5rem);
-  --font-size-section: clamp(2rem, 5vw + 0.75rem, 4.25rem);
+  /* Subtítulo cresce mais devagar que o título: no tablet o h1 da home fica ~25% maior que o h2 */
+  --font-size-section: clamp(2rem, 3.6vw + 1rem, 4.25rem);
   --spacing-fluid: clamp(4rem, 8vw, 8rem);
 
   /* Movimento da marca */
   --animate-spin-slow: spin-slow 14s linear infinite;
   --animate-float: float 6s ease-in-out infinite;
   --animate-reveal: reveal 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/*
+ * Identidade v1.0: Cormorant Garamond nos títulos, Jost nos textos.
+ * "inline" é obrigatório aqui: as variáveis do next/font (--font-jost, --font-cormorant) ficam no <body>, e não na raiz.
+ * Sem inline, o Tailwind resolvia var(--font-jost) em :root, onde ela não existe, e o site inteiro caía na fonte do sistema.
+ */
+@theme inline {
+  --font-sans: var(--font-jost), "Jost", "Helvetica Neue", Arial, sans-serif;
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
 }
 
 /* Gradiente rosé metálico como utilitário com variantes (ex.: dark:bg-metal) */
@@ -223,6 +233,8 @@
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    /* O menu é fixo: o elemento focado (Tab, Shift+Tab) ou alvo de âncora não fica escondido embaixo dele */
+    scroll-padding-top: 6rem;
   }
   body {
     @apply bg-background text-foreground antialiased selection:bg-primary/25 selection:text-foreground;
@@ -255,4 +267,60 @@
     clip-path: circle(150% at 50% 50%);
     filter: blur(0);
   }
+}
+
+/* O seletor * do bloco de movimento reduzido não alcança os pseudo-elementos da View Transition */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Faixa contínua de destaques da home */
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+/*
+ * Revelação e linha de progresso guiadas pela rolagem (scroll-driven animations).
+ * Melhoria progressiva: só onde o navegador suporta e sem "reduzir movimento"; nos demais, o conteúdo já aparece pronto.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal-on-scroll {
+      animation: reveal-soft linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+    .scroll-progress-x {
+      transform-origin: left;
+      animation: grow-x linear both;
+      animation-timeline: view();
+      animation-range: entry 30% cover 55%;
+    }
+    .scroll-progress-y {
+      transform-origin: top;
+      animation: grow-y linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 60%;
+    }
+  }
+}
+
+/* Entrada leve, sem desfoque: o texto fica legível enquanto a pessoa rola */
+@keyframes reveal-soft {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes grow-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes grow-y {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
 }

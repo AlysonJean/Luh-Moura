@@ -19,21 +19,22 @@ export function ThemeToggle({ size = "default" }: ThemeToggleProps) {
   const { button, icon } = SIZES[size]
 
   const toggleTheme = () => {
-    // Check if browser supports View Transitions API
-    if (typeof document !== 'undefined' && 'startViewTransition' in document) {
-      document.startViewTransition(() => {
-        setTheme(theme === "light" ? "dark" : "light")
-      })
+    const next = theme === "light" ? "dark" : "light"
+    // Transição circular só para quem não pediu "reduzir movimento" e em navegadores com View Transitions
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    if (!reduced && "startViewTransition" in document) {
+      document.startViewTransition(() => setTheme(next))
     } else {
-      setTheme(theme === "light" ? "dark" : "light")
+      setTheme(next)
     }
   }
 
   return (
+    // Sem estilo de foco próprio: vale o contorno global de :focus-visible (2px na cor do anel), visível sobre o vidro
     <button
       type="button"
       onClick={toggleTheme}
-      className={`relative inline-flex ${button} shrink-0 items-center justify-center rounded-full bg-secondary/50 backdrop-blur-sm border border-border/50 transition-all hover:bg-secondary active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary/20`}
+      className={`relative inline-flex ${button} shrink-0 items-center justify-center rounded-full bg-secondary/50 backdrop-blur-sm border border-border/50 transition-all hover:bg-secondary active:scale-95`}
       aria-label="Alternar tema"
     >
       <Sun className={`${icon} rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0 text-primary-ink`} />

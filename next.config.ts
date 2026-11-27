@@ -1,6 +1,17 @@
 import type { NextConfig } from "next";
+import { CLINIC, SITE_URL } from "./src/lib/clinic";
 
 const isDev = process.env.NODE_ENV === "development";
+
+// Avisos no build de produção da Vercel. Não bloqueiam o deploy, mas aparecem no log de cada publicação.
+if (process.env.VERCEL_ENV === "production") {
+  if (!CLINIC.crbm) {
+    console.warn("Aviso: CLINIC.crbm está vazio. O art. 9º da Res. CFBM 330/2020 exige o número de inscrição no CRBM-3 em toda divulgação (src/lib/clinic.ts).");
+  }
+  if (SITE_URL !== "https://luhmouraestetica.com.br") {
+    console.warn(`Aviso: SITE_URL é ${SITE_URL}. Canonical, sitemap, robots e JSON-LD vão sair com esse endereço (NEXT_PUBLIC_APP_URL).`);
+  }
+}
 
 const contentSecurityPolicy = [
   "default-src 'self'",
