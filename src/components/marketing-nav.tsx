@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { LogoMark } from "@/components/logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 type MarketingNavProps = {
   label: string;
@@ -20,9 +21,12 @@ export function MarketingNav({ label, ctaHref, ctaLabel }: MarketingNavProps) {
           <LogoMark className="h-8 w-8 sm:h-9 sm:w-9 shrink-0" />
           <span className="hidden sm:inline text-[10px] font-medium uppercase tracking-[0.3em] text-foreground truncate">{label}</span>
         </div>
-        <Link href={ctaHref} className="px-4 sm:px-5 py-2 rounded-xl bg-foreground text-background font-medium text-[9px] uppercase tracking-widest transition-all hover:bg-muted shadow-lg shadow-foreground/10 whitespace-nowrap">
-          {ctaLabel}
-        </Link>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <ThemeToggle size="sm" />
+          <Link href={ctaHref} className="px-4 sm:px-5 py-2 rounded-xl bg-foreground text-background font-medium text-[9px] uppercase tracking-widest transition-all hover:bg-muted shadow-lg shadow-foreground/10 whitespace-nowrap">
+            {ctaLabel}
+          </Link>
+        </div>
       </div>
     </nav>
   );

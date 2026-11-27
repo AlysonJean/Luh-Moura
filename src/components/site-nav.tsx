@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { LogoMark } from "@/components/logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 const NAV_LINKS = [
   { href: "/quem-somos", label: "Quem Somos" },
@@ -25,7 +26,7 @@ export function SiteNav({ restrictedHref, restrictedLabel }: SiteNavProps) {
 
   return (
     <nav className="fixed top-4 sm:top-6 left-1/2 -translate-x-1/2 z-50 w-[min(94%,1200px)] sm:w-[min(90%,1200px)]">
-      <div className="glass-card px-4 sm:px-8 py-3 sm:py-5 rounded-[1.5rem] sm:rounded-[2rem] flex items-center justify-between border-primary/10 bg-white/70 dark:bg-black/30">
+      <div className="glass-card px-4 sm:px-8 py-3 sm:py-5 rounded-[1.5rem] sm:rounded-[2rem] flex items-center justify-between border-primary/10 bg-white/70">
         <Link href="/" className="flex items-center gap-3" onClick={() => setOpen(false)}>
           <LogoMark className="h-9 w-9 md:h-11 md:w-11 transition-transform hover:rotate-6 shrink-0" />
           <div className="hidden md:flex flex-col items-start gap-1.5">
@@ -45,6 +46,7 @@ export function SiteNav({ restrictedHref, restrictedLabel }: SiteNavProps) {
         </div>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle size="sm" />
           <Link
             href={restrictedHref}
             className="hidden md:inline-flex px-6 py-2.5 rounded-xl bg-foreground text-background font-bold text-[10px] uppercase tracking-widest transition-all hover:bg-muted active:scale-95 shadow-lg shadow-foreground/10"
@@ -64,7 +66,7 @@ export function SiteNav({ restrictedHref, restrictedLabel }: SiteNavProps) {
       </div>
 
       {open && (
-        <div className="md:hidden mt-3 glass-card rounded-[1.5rem] border-primary/10 bg-white/90 dark:bg-black/50 p-4 flex flex-col gap-1 text-[11px] font-medium uppercase tracking-[0.2em]">
+        <div className="md:hidden mt-3 glass-card rounded-[1.5rem] border-primary/10 bg-white/90 p-4 flex flex-col gap-1 text-[11px] font-medium uppercase tracking-[0.2em]">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.href}
