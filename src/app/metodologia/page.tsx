@@ -21,8 +21,8 @@ export default function Metodologia() {
       icon: <ClipboardList className="h-6 w-6 text-primary-ink" />
     },
     {
-      title: "Tecnologias Não Invasivas",
-      description: "Trabalhamos com tecnologias como ultrassom microfocado e criolipólise. Cada uma só é indicada quando faz sentido para você, depois da avaliação.",
+      title: "Técnica e Tecnologia",
+      description: "Trabalhamos com procedimentos injetáveis e com tecnologias como ultrassom microfocado e criolipólise. Cada um só é indicado quando faz sentido para você, depois da avaliação.",
       icon: <Waves className="h-6 w-6 text-primary-ink" />
     },
     {

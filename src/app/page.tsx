@@ -16,7 +16,7 @@ import { CLINIC, CLINIC_MAPS_URL, SITE_URL, clinicWhatsappUrl } from "@/lib/clin
 export const metadata: Metadata = pageMetadata({
   title: "Clínica de Estética Avançada em Belo Horizonte | Luh Moura",
   description:
-    "Estética avançada em Belo Horizonte com a Dra. Luh Moura, biomédica. Tecnologias não invasivas, indicadas após avaliação individual. Agende pelo WhatsApp.",
+    "Estética avançada em Belo Horizonte com a Dra. Luh Moura, biomédica. Procedimentos faciais, corporais e de pele, indicados após avaliação individual. Agende pelo WhatsApp.",
   path: "/",
 });
 
@@ -27,27 +27,28 @@ const NOVA_ABA = <span className="sr-only"> (abre o WhatsApp em nova aba)</span>
 
 const DESTAQUES = ["Avaliação individual", "Rosto e corpo", "Criolipólise em casa", "Portal de Evolução", "Jardim Montanhês · BH"];
 
-const TECNOLOGIAS = [
+// Cardápio da clínica em três frentes, pelo nome técnico e sem marca (Res. CFBM 330/2020, art. 11, f)
+const PROCEDIMENTOS = [
   {
     n: "01",
     area: "Facial",
-    title: "Ultrassom microfocado",
-    text: "O ultrassom é concentrado nas camadas mais profundas da pele e pode estimular a produção de colágeno. Também pode auxiliar no tratamento da flacidez e no contorno do rosto, com resposta gradual, que varia de pessoa para pessoa.",
-    href: "/tecnologia",
+    title: "Rosto",
+    text: "Harmonização facial, toxina botulínica, bioestimuladores de colágeno e ultrassom microfocado. Podem auxiliar no tratamento de linhas de expressão, perda de volume, flacidez e contornos.",
+    href: "/procedimentos#facial",
   },
   {
     n: "02",
     area: "Corporal",
-    title: "Criolipólise",
-    text: "Resfriamento controlado sobre a gordura localizada, que pode contribuir para a redução gradual das medidas. Na clínica ou no conforto da sua casa.",
-    href: "/criolipolise-em-casa",
+    title: "Corpo",
+    text: "Criolipólise, também em casa, ultrassom macrofocado, microagulhamento com radiofrequência e bioestimuladores. Podem auxiliar no tratamento da gordura localizada e da flacidez.",
+    href: "/procedimentos#corporal",
   },
   {
     n: "03",
-    area: "Corporal",
-    title: "Ultrassom macrofocado",
-    text: "Atua nas camadas onde se acumula a gordura localizada. A indicação e a resposta variam de pessoa para pessoa.",
-    href: "/tecnologia",
+    area: "Pele",
+    title: "Pele e regeneração",
+    text: "Microagulhamento, skinbooster, polinucleotídeos (PDRN) e exossomos, que podem contribuir para a qualidade, a hidratação e a textura da pele.",
+    href: "/procedimentos#pele",
   },
 ];
 
@@ -115,7 +116,7 @@ export default function Home() {
                 Estética avançada <span className="italic text-gradient-rose">em Belo Horizonte.</span>
               </h1>
               <p className="mx-auto max-w-xl text-base font-light leading-relaxed text-muted sm:text-xl lg:mx-0 deitado:mx-0 deitado:text-base">
-                Tecnologias não invasivas para rosto e corpo, sempre indicadas depois de uma avaliação individual.
+                Procedimentos faciais, corporais e de pele, sempre indicados depois de uma avaliação individual.
               </p>
               <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start deitado:justify-start">
                 <a href={AGENDAR_URL} target="_blank" rel="noopener noreferrer" className={buttonClass({ size: "lg", block: true, className: "whitespace-nowrap" })}>
@@ -135,20 +136,20 @@ export default function Home() {
         {/* Faixa contínua de destaques, com pausa (WCAG 2.2.2) */}
         <Marquee items={DESTAQUES} />
 
-        {/* Tecnologias */}
+        {/* Procedimentos */}
         <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
           <div className="reveal-on-scroll max-w-2xl space-y-4">
-            <p className="eyebrow">Tecnologias não invasivas</p>
+            <p className="eyebrow">Procedimentos</p>
             <h2 className="font-serif text-[length:var(--font-size-section)] font-light leading-tight">
-              Cuidado com critério, <span className="italic">sem cortes nem agulhas.</span>
+              Cuidado com critério, <span className="italic">do rosto ao corpo.</span>
             </h2>
             <p className="text-base font-light leading-relaxed text-muted sm:text-lg">
-              Cada tecnologia é indicada só depois da avaliação, e os resultados variam de pessoa para pessoa. Todo procedimento tem contraindicações e pode causar efeitos adversos, que explicamos antes de qualquer sessão.
+              Cada procedimento é indicado só depois da avaliação, e os resultados variam de pessoa para pessoa. Todo procedimento tem contraindicações e pode causar efeitos adversos, que explicamos antes de qualquer sessão.
             </p>
           </div>
 
           <div className="mt-12 grid gap-5 md:grid-cols-3">
-            {TECNOLOGIAS.map((t) => (
+            {PROCEDIMENTOS.map((t) => (
               <div key={t.title} className="reveal-on-scroll">
                 <TiltCard className="h-full rounded-[2rem]">
                   {/* Link esticado: o nome acessível é só o título, e o cartão inteiro continua clicável */}

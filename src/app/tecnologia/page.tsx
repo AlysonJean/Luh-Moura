@@ -9,8 +9,8 @@ import { NoiseFilter } from "@/components/noise-filter";
 import { ACCESS_LINK_TTL_HOURS } from "@/lib/clinic";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Tecnologias estéticas não invasivas em BH | Luh Moura",
-  description: "Ultrassom microfocado para o rosto e ultrassom macrofocado para o corpo, sem cortes nem agulhas, em Belo Horizonte. Indicação após avaliação.",
+  title: "Tecnologias estéticas em BH | Luh Moura",
+  description: "Ultrassom microfocado para o rosto e ultrassom macrofocado para o corpo, em Belo Horizonte. Indicação após avaliação individual.",
   path: "/tecnologia",
 });
 
@@ -20,20 +20,20 @@ export default function Tecnologia() {
     {
       name: "Ultrassom microfocado",
       category: "Flacidez e contorno",
-      description: "O ultrassom é concentrado em pontos das camadas mais profundas da pele, sem cortes nem agulhas, e pode estimular a produção de colágeno. Também pode auxiliar no tratamento da flacidez e no contorno do rosto, com resposta gradual, que varia de pessoa para pessoa.",
+      description: "O ultrassom é concentrado em pontos das camadas mais profundas da pele e pode estimular a produção de colágeno. Também pode auxiliar no tratamento da flacidez e no contorno do rosto, com resposta gradual, que varia de pessoa para pessoa.",
       tag: "Facial",
       image: "/images/facial-heritage.webp"
     },
     {
       name: "Ultrassom macrofocado",
       category: "Gordura localizada",
-      description: "O ultrassom é concentrado nas camadas mais profundas, onde se acumula a gordura localizada, sem cortes nem agulhas, e pode auxiliar no tratamento dessa gordura. A resposta varia de pessoa para pessoa.",
+      description: "O ultrassom é concentrado nas camadas mais profundas, onde se acumula a gordura localizada, e pode auxiliar no tratamento dessa gordura. A resposta varia de pessoa para pessoa.",
       tag: "Corporal",
       image: "/images/body-sculpt.webp"
     }
   ];
 
-  const facts = ["Não invasivo", "Indicação após avaliação"];
+  const facts = ["Indicação após avaliação", "Resposta varia de pessoa para pessoa"];
 
   return (
     <div className="min-h-screen bg-background relative selection:bg-primary/20 mesh-bg">

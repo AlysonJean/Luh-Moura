@@ -20,7 +20,7 @@ const faqGroups = [
     items: [
       {
         q: "Os procedimentos doem?",
-        a: "Os procedimentos apresentados neste site são não invasivos, sem agulhas nem cortes. Na criolipólise, é comum sentir frio intenso e algum desconforto nos primeiros minutos, que tendem a diminuir à medida que a região fica menos sensível. No ultrassom microfocado, é comum sentir calor, pontadas ou desconforto durante os disparos, com intensidade que varia de pessoa para pessoa. Na avaliação, explicamos o que esperar de cada técnica, e durante a sessão você pode avisar a profissional a qualquer momento."
+        a: "Depende do procedimento e da sensibilidade de cada pessoa. Nos injetáveis e no microagulhamento, é comum sentir o desconforto da agulha, e a avaliação define como deixar a sessão mais confortável para você. Na criolipólise, é comum sentir frio intenso e algum desconforto nos primeiros minutos, que tendem a diminuir à medida que a região fica menos sensível. No ultrassom microfocado, é comum sentir calor, pontadas ou desconforto durante os disparos, com intensidade que varia de pessoa para pessoa. Na avaliação, explicamos o que esperar de cada técnica, e durante a sessão você pode avisar a profissional a qualquer momento."
       },
       {
         q: "Quantas sessões são necessárias e quanto tempo duram os resultados?",

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Sparkles, Zap, ChevronRight } from "lucide-react";
+import { Sparkles, Zap, Droplets, ChevronRight } from "lucide-react";
 import { MarketingNav } from "@/components/marketing-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { pageMetadata } from "@/lib/seo";
@@ -9,31 +9,42 @@ import { buttonClass } from "@/lib/ui";
 
 export const metadata: Metadata = pageMetadata({
   title: "Procedimentos estéticos em Belo Horizonte | Luh Moura",
-  description: "Ultrassom microfocado, ultrassom macrofocado e criolipólise, inclusive em casa, em Belo Horizonte. Indicação definida na avaliação individual.",
+  description: "Harmonização facial, toxina botulínica, bioestimuladores, skinbooster, criolipólise (inclusive em casa) e ultrassom microfocado em Belo Horizonte. Indicação após avaliação individual.",
   path: "/procedimentos",
 });
 
 const whatsappHref = (topic: string) => clinicWhatsappUrl(`Olá! Gostaria de saber mais sobre ${topic}.`);
 
 export default function Procedimentos() {
-  // Só o cardápio liberado para divulgação: procedimentos não invasivos, pelo nome técnico, sem marca de aparelho.
+  // Cardápio da clínica, pelo nome técnico e sem marca de aparelho ou de produto (Res. CFBM 330/2020, art. 11, f).
   // Antes de incluir um item, confirme com a responsável técnica.
   const categories = [
     {
+      id: "facial",
       title: "Facial",
       topic: "os procedimentos faciais",
-      description: "Tecnologia não invasiva que pode auxiliar no tratamento da flacidez e no contorno do rosto, com resposta que varia de pessoa para pessoa. A indicação é definida na avaliação.",
+      description: "Procedimentos injetáveis e tecnologia para o rosto, que podem auxiliar no tratamento de linhas de expressão, perda de volume, flacidez e contornos. A indicação e a resposta variam de pessoa para pessoa.",
       icon: <Sparkles className="h-6 w-6 text-primary-ink" />,
       image: "/images/facial-heritage.webp",
-      items: ["Ultrassom microfocado"]
+      items: ["Harmonização facial", "Toxina botulínica", "Bioestimuladores de colágeno", "Ultrassom microfocado"]
     },
     {
+      id: "corporal",
       title: "Corporal",
       topic: "os procedimentos corporais",
-      description: "Tecnologias não invasivas para o corpo, como a criolipólise, que pode contribuir para a redução da gordura localizada. A indicação de cada uma é definida na avaliação.",
+      description: "Tecnologias e bioestimuladores para o corpo, que podem auxiliar no tratamento da gordura localizada e da flacidez. A criolipólise também pode ser feita em casa. A indicação de cada um é definida na avaliação.",
       icon: <Zap className="h-6 w-6 text-primary-ink" />,
       image: "/images/body-sculpt.webp",
-      items: ["Criolipólise", "Criolipólise em casa", "Ultrassom macrofocado", "Ultracavitação", "Ondas de choque", "LED"]
+      items: ["Criolipólise", "Criolipólise em casa", "Ultrassom macrofocado", "Microagulhamento com radiofrequência", "Bioestimuladores corporais", "Ultracavitação", "Ondas de choque", "LED"]
+    },
+    {
+      id: "pele",
+      title: "Pele e regeneração",
+      topic: "os tratamentos de pele",
+      description: "Tratamentos que podem contribuir para a qualidade, a hidratação e a textura da pele. A indicação de cada um é definida na avaliação.",
+      icon: <Droplets className="h-6 w-6 text-primary-ink" />,
+      image: "/images/longevity-care.webp",
+      items: ["Microagulhamento", "Skinbooster", "Polinucleotídeos (PDRN)", "Exossomos"]
     }
   ];
 
@@ -59,21 +70,21 @@ export default function Procedimentos() {
         <header className="max-w-3xl mb-24 sda-reveal">
           <div className="inline-flex items-center gap-2 mb-6 text-xs font-medium uppercase tracking-[0.4em] text-primary-ink">
              <div className="h-1 w-8 bg-primary" />
-             Facial e corporal
+             Rosto, corpo e pele
           </div>
           <h1 className="font-serif text-[length:var(--font-size-section)] font-light leading-[1.05] text-foreground mb-8">
             Nossos <br />
             <span className="text-gradient-rose italic">Procedimentos.</span>
           </h1>
           <p className="text-lg sm:text-xl text-muted font-light leading-relaxed">
-            Tratamentos estéticos não invasivos para o rosto e o corpo. A indicação de cada um depende da avaliação individual.
+            Procedimentos estéticos para o rosto, o corpo e a pele. A indicação de cada um depende da avaliação individual.
           </p>
         </header>
 
-        {/* items-start: cada cartão fica com a própria altura, sem vão no Facial, que tem um item só */}
-        <div className="grid grid-cols-1 md:grid-cols-2 items-start gap-8 sda-reveal">
-          {categories.map((cat, i) => (
-            <div key={i} className="glass-card rounded-[3rem] overflow-hidden flex flex-col hover:translate-y-[-10px] transition-transform duration-700 bg-card/80 border-primary/5">
+        {/* items-start: cada cartão fica com a própria altura; o id permite o link direto da home (ex.: /procedimentos#facial) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 items-start gap-8 sda-reveal">
+          {categories.map((cat) => (
+            <div key={cat.id} id={cat.id} className="scroll-mt-28 glass-card rounded-[3rem] overflow-hidden flex flex-col hover:translate-y-[-10px] transition-transform duration-700 bg-card/80 border-primary/5">
               <div className="relative aspect-[4/3]">
                 <Image src={cat.image} alt="" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-black/0 to-transparent" />
