@@ -67,9 +67,11 @@ export default function Contato() {
                  </p>
               </header>
 
-              {/* Retrato quadrado: no celular aparece inteiro e o nome fica sobre o jaleco; a partir de sm, 4:3 pelo topo, com o nome abaixo do rosto. */}
+              {/* Retrato em duas versões, cada uma já no formato do contêiner (nada é cortado): quadrada no celular, 4:3 a partir de sm.
+                  Sem priority de propósito: com carregamento lento, o navegador baixa só a versão visível (a outra fica em display: none). */}
               <div className="relative rounded-[3rem] overflow-hidden aspect-square sm:aspect-[4/3] shadow-xl shadow-primary/10">
-                 <Image src="/images/dra-assinatura.webp" alt="Dra. Luh Moura" fill sizes="(min-width: 1024px) 600px, 100vw" className="object-cover object-top" />
+                 <Image src="/images/dra-contato-1x1.webp" alt="Dra. Luh Moura, biomédica" fill sizes="100vw" className="object-cover sm:hidden" />
+                 <Image src="/images/dra-contato-4x3.webp" alt="Dra. Luh Moura, biomédica" fill sizes="(min-width: 1024px) 50vw, 100vw" className="hidden object-cover sm:block" />
                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/5 to-transparent" />
                  <div className="absolute bottom-8 left-8">
                     <p className="text-white font-medium text-xl tracking-tight">Dra. Luh Moura</p>
@@ -123,9 +125,8 @@ export default function Contato() {
                  </div>
               </div>
 
-              <div className="relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-6 p-8 sm:p-10 glass-card rounded-[3rem] border-primary/5">
-                 <Image src="/images/personal-care.webp" alt="" fill sizes="600px" className="object-cover opacity-10 pointer-events-none" />
-                 <div className="relative z-10 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 p-8 sm:p-10 glass-card rounded-[3rem] border-primary/5">
+                 <div className="space-y-4">
                     <h4 className="text-xs font-medium uppercase tracking-widest text-primary-ink">Redes sociais</h4>
                     <div className="flex gap-6">
                        <a href={CLINIC.instagramUrl} target="_blank" rel="noopener noreferrer" aria-label={`Instagram ${CLINIC.instagramHandle}`} className="h-12 w-12 rounded-full bg-foreground flex items-center justify-center text-background hover:bg-primary transition-colors">
@@ -136,7 +137,7 @@ export default function Contato() {
                        </a>
                     </div>
                  </div>
-                 <div className="relative z-10 space-y-2 text-left sm:text-right">
+                 <div className="space-y-2 text-left sm:text-right">
                     <h4 className="text-xs font-medium uppercase tracking-widest text-muted">Horário de atendimento</h4>
                     <ul className="space-y-1 text-sm">
                        {CLINIC.hours.map((h) => (

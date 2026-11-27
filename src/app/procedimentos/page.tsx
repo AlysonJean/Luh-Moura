@@ -25,7 +25,7 @@ export default function Procedimentos() {
       topic: "os procedimentos faciais",
       description: "Procedimentos injetáveis e tecnologia para o rosto, que podem auxiliar no tratamento de linhas de expressão, perda de volume, flacidez e contornos. A indicação e a resposta variam de pessoa para pessoa.",
       icon: <Sparkles className="h-6 w-6 text-primary-ink" />,
-      image: "/images/facial-heritage.webp",
+      image: "/images/pv-facial-4x3.webp",
       items: ["Harmonização facial", "Toxina botulínica", "Bioestimuladores de colágeno", "Ultrassom microfocado"]
     },
     {
@@ -34,7 +34,7 @@ export default function Procedimentos() {
       topic: "os procedimentos corporais",
       description: "Tecnologias e bioestimuladores para o corpo, que podem auxiliar no tratamento da gordura localizada e da flacidez. A criolipólise também pode ser feita em casa. A indicação de cada um é definida na avaliação.",
       icon: <Zap className="h-6 w-6 text-primary-ink" />,
-      image: "/images/body-sculpt.webp",
+      image: "/images/pv-corporal-4x3.webp",
       items: ["Criolipólise", "Criolipólise em casa", "Ultrassom macrofocado", "Microagulhamento com radiofrequência", "Bioestimuladores corporais", "Ultracavitação", "Ondas de choque", "LED"]
     },
     {
@@ -43,7 +43,7 @@ export default function Procedimentos() {
       topic: "os tratamentos de pele",
       description: "Tratamentos que podem contribuir para a qualidade, a hidratação e a textura da pele. A indicação de cada um é definida na avaliação.",
       icon: <Droplets className="h-6 w-6 text-primary-ink" />,
-      image: "/images/longevity-care.webp",
+      image: "/images/pv-escultura-1x1.webp",
       items: ["Microagulhamento", "Skinbooster", "Polinucleotídeos (PDRN)", "Exossomos"]
     }
   ];
@@ -81,13 +81,15 @@ export default function Procedimentos() {
           </p>
         </header>
 
-        {/* items-start: cada cartão fica com a própria altura; o id permite o link direto da home (ex.: /procedimentos#facial) */}
+        {/* items-start: cada cartão fica com a própria altura; o id permite o link direto da home (ex.: /procedimentos#facial).
+            Só a primeira imagem leva priority: no celular ela já aparece acima da dobra. */}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 items-start gap-8 sda-reveal">
-          {categories.map((cat) => (
+          {categories.map((cat, i) => (
             <div key={cat.id} id={cat.id} className="scroll-mt-28 glass-card rounded-[3rem] overflow-hidden flex flex-col hover:translate-y-[-10px] transition-transform duration-700 bg-card/80 border-primary/5">
               <div className="relative aspect-[4/3]">
-                <Image src={cat.image} alt="" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-black/0 to-transparent" />
+                <Image src={cat.image} alt="" fill priority={i === 0} sizes="(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw" className="object-cover" />
+                {/* As ilustrações são claras: sombra leve no tema claro (não acinzenta o fundo) e mais forte no escuro, para emendar com o cartão */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-black/0 to-transparent dark:from-black/30" />
                 <div className="absolute top-6 left-6 h-14 w-14 rounded-2xl bg-card/90 backdrop-blur flex items-center justify-center shadow-lg">
                   {cat.icon}
                 </div>
@@ -144,12 +146,14 @@ export default function Procedimentos() {
                     ))}
                  </ul>
               </div>
-              <div className="relative">
+              <figure className="relative">
                  <div className="h-64 w-64 rounded-full bg-primary/20 blur-[100px] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-pulse" />
-                 <div className="relative h-80 w-full rounded-[3rem] overflow-hidden shadow-2xl shadow-primary/20">
-                    <Image src="/images/dra-assinatura.webp" alt="Dra. Luh Moura" fill sizes="(min-width: 768px) 480px, 100vw" className="object-cover object-top" />
+                 <div className="relative aspect-[4/3] w-full rounded-[3rem] overflow-hidden shadow-2xl shadow-primary/20">
+                    <Image src="/images/pv-avaliacao-4x3.webp" alt="" fill sizes="(min-width: 1536px) 640px, (min-width: 1280px) 512px, (min-width: 768px) 35vw, 80vw" className="object-cover" />
                  </div>
-              </div>
+                 {/* relative: a legenda fica acima do brilho decorativo (que é absoluto) */}
+                 <figcaption className="relative mt-2 text-xs text-muted">Imagem ilustrativa criada com IA.</figcaption>
+              </figure>
            </div>
         </div>
       </main>

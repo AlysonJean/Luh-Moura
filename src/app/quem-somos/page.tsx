@@ -47,7 +47,9 @@ export default function QuemSomos() {
           {/* Hero */}
           <section className="grid lg:grid-cols-2 gap-16 items-center sda-reveal">
             <div className="order-2 lg:order-1 relative aspect-[3/4] max-w-md w-full mx-auto rounded-[3rem] overflow-hidden shadow-2xl shadow-primary/10">
-              <Image src="/images/dra-assinatura.webp" alt="Dra. Luh Moura" fill sizes="(min-width: 1024px) 480px, 100vw" className="object-cover" priority />
+              {/* Foto real com o fundo da marca: claro no tema claro, noir no escuro (como na home) */}
+              <Image src="/images/dra-home-4x5.webp" alt="Dra. Luh Moura, biomédica" fill sizes="(min-width: 496px) 448px, calc(100vw - 48px)" className="object-cover object-top dark:hidden" priority />
+              <Image src="/images/dra-home-noir-4x5.webp" alt="Dra. Luh Moura, biomédica" fill sizes="(min-width: 496px) 448px, calc(100vw - 48px)" className="hidden object-cover object-top dark:block" />
             </div>
             <div className="order-1 lg:order-2 text-center lg:text-left space-y-10">
               <div className="inline-flex items-center gap-3 rounded-full border border-primary/20 bg-card px-6 py-2.5 text-xs font-medium uppercase tracking-[0.3em] text-primary-ink shadow-sm">

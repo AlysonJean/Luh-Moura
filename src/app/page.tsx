@@ -35,6 +35,7 @@ const PROCEDIMENTOS = [
     title: "Rosto",
     text: "Harmonização facial, toxina botulínica, bioestimuladores de colágeno e ultrassom microfocado. Podem auxiliar no tratamento de linhas de expressão, perda de volume, flacidez e contornos.",
     href: "/procedimentos#facial",
+    image: "/images/pv-facial-4x3.webp",
   },
   {
     n: "02",
@@ -42,6 +43,7 @@ const PROCEDIMENTOS = [
     title: "Corpo",
     text: "Criolipólise, também em casa, ultrassom macrofocado, microagulhamento com radiofrequência e bioestimuladores. Podem auxiliar no tratamento da gordura localizada e da flacidez.",
     href: "/procedimentos#corporal",
+    image: "/images/pv-corporal-4x3.webp",
   },
   {
     n: "03",
@@ -49,14 +51,15 @@ const PROCEDIMENTOS = [
     title: "Pele e regeneração",
     text: "Microagulhamento, skinbooster, polinucleotídeos (PDRN) e exossomos, que podem contribuir para a qualidade, a hidratação e a textura da pele.",
     href: "/procedimentos#pele",
+    image: "/images/pv-escultura-1x1.webp",
   },
 ];
 
 const PASSOS = [
-  { title: "Conversa no WhatsApp", text: "Você conta o que gostaria de cuidar e agenda a avaliação." },
-  { title: "Avaliação individual", text: "Anamnese, análise da região e explicação do que pode, ou não, ser indicado." },
-  { title: "Plano sob medida", text: "Número de sessões, cuidados e investimento explicados com clareza, para você decidir com calma." },
-  { title: "Sessões e acompanhamento", text: "Na clínica ou em casa, conforme o procedimento, com o seu plano acompanhado no Portal de Evolução." },
+  { title: "Conversa no WhatsApp", text: "Você conta o que gostaria de cuidar e agenda a avaliação.", icon: "/images/icones/pv-icone-conversa.webp" },
+  { title: "Avaliação individual", text: "Anamnese, análise da região e explicação do que pode, ou não, ser indicado.", icon: "/images/icones/pv-icone-avaliacao.webp" },
+  { title: "Plano sob medida", text: "Número de sessões, cuidados e investimento explicados com clareza, para você decidir com calma.", icon: "/images/icones/pv-icone-plano.webp" },
+  { title: "Sessões e acompanhamento", text: "Na clínica ou em casa, conforme o procedimento, com o seu plano acompanhado no Portal de Evolução.", icon: "/images/icones/pv-icone-acompanhamento.webp" },
 ];
 
 const JSON_LD = {
@@ -65,7 +68,7 @@ const JSON_LD = {
   "@id": `${SITE_URL}/#clinica`,
   name: CLINIC.name,
   url: SITE_URL,
-  image: `${SITE_URL}/images/og-image.webp`,
+  image: `${SITE_URL}/images/dra-home-4x5.webp`,
   logo: `${SITE_URL}/brand/icon-512.png`,
   telephone: CLINIC.phoneE164,
   taxID: CLINIC.cnpj,
@@ -154,6 +157,16 @@ export default function Home() {
                 <TiltCard className="h-full rounded-[2rem]">
                   {/* Link esticado: o nome acessível é só o título, e o cartão inteiro continua clicável */}
                   <article className="glass-card relative flex h-full min-h-[17rem] flex-col gap-4 rounded-[2rem] p-7 sm:p-9">
+                    {/* Faixa de imagem 3:2, só a partir do tablet: margens negativas iguais ao padding encostam a imagem nas bordas do cartão. Vem antes do título, e o link esticado continua por cima dela. */}
+                    <div aria-hidden="true" className="relative -mx-7 -mt-7 hidden aspect-[3/2] shrink-0 overflow-hidden rounded-t-[2rem] sm:-mx-9 sm:-mt-9 md:block">
+                      <Image
+                        src={t.image}
+                        alt=""
+                        fill
+                        sizes="(min-width: 1280px) 392px, (min-width: 768px) calc((100vw - 104px) / 3), 100vw"
+                        className="object-cover"
+                      />
+                    </div>
                     <div className="flex items-center justify-between">
                       <span aria-hidden="true" className="font-serif text-5xl font-light text-primary lining-nums">
                         {t.n}
@@ -184,12 +197,20 @@ export default function Home() {
         <section className="mx-auto max-w-7xl px-5 pb-20 sm:px-8 sm:pb-28">
           <div className="grid items-center gap-10 md:grid-cols-5">
             <div className="reveal-on-scroll relative aspect-[4/5] overflow-hidden rounded-[2rem] md:col-span-2">
+              {/* Foto real com o fundo da marca: claro no tema claro, noir no escuro */}
               <Image
-                src="/images/dra-assinatura.webp"
-                alt="Dra. Luh Moura"
+                src="/images/dra-home-4x5.webp"
+                alt="Dra. Luh Moura, biomédica"
                 fill
                 sizes="(min-width: 1280px) 463px, (min-width: 768px) 40vw, 100vw"
-                className="object-cover object-top"
+                className="object-cover dark:hidden"
+              />
+              <Image
+                src="/images/dra-home-noir-4x5.webp"
+                alt="Dra. Luh Moura, biomédica"
+                fill
+                sizes="(min-width: 1280px) 463px, (min-width: 768px) 40vw, 100vw"
+                className="hidden object-cover dark:block"
               />
             </div>
             <div className="reveal-on-scroll space-y-6 md:col-span-3">
@@ -212,6 +233,11 @@ export default function Home() {
         {/* Destaque: criolipólise em casa (superfície Vinho fixa nos dois temas) */}
         <section className="px-5 sm:px-8">
           <div className="reveal-on-scroll relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-[var(--lm-vinho)] px-6 py-14 text-[var(--lm-porcelana)] sm:rounded-[3rem] sm:px-14 sm:py-20 dark:[background-image:radial-gradient(120%_90%_at_85%_0%,#4A2D33_0%,var(--lm-vinho)_60%)] dark:ring-1 dark:ring-primary/25">
+            {/* Fundo de imagem atrás da textura de pontos; a cor Vinho continua como base. Quadrada e alinhada à direita no celular, 16:9 a partir do tablet. */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+              <Image src="/images/pv-vinho-1x1.webp" alt="" fill sizes="100vw" className="object-cover object-right md:hidden" />
+              <Image src="/images/pv-vinho-16x9.webp" alt="" fill sizes="(min-width: 1344px) 1280px, 100vw" className="hidden object-cover md:block" />
+            </div>
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 [background-image:radial-gradient(rgba(251,246,244,0.16)_1px,transparent_1.6px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_85%_25%,black,transparent_65%)]"
@@ -301,6 +327,8 @@ export default function Home() {
                   >
                     {i + 1}
                   </span>
+                  {/* Ícone 3D do passo, só a partir do tablet; no celular fica só o círculo numerado */}
+                  <Image src={p.icon} alt="" width={112} height={112} sizes="56px" className="mb-4 hidden h-14 w-14 md:block" />
                   <h3 className="font-serif text-2xl font-medium leading-tight">{p.title}</h3>
                   <p className="mt-2 font-light leading-relaxed text-muted">{p.text}</p>
                 </li>
@@ -308,6 +336,18 @@ export default function Home() {
             </ol>
           </div>
         </section>
+
+        {/* Divisória decorativa: fita rosé entre as seções, só a partir do tablet */}
+        <div aria-hidden="true" className="mx-auto hidden max-w-3xl px-5 sm:px-8 md:block">
+          <Image
+            src="/images/pv-faixa-fita-4x1.webp"
+            alt=""
+            width={2400}
+            height={600}
+            sizes="(min-width: 768px) 704px, 100vw"
+            className="h-auto w-full"
+          />
+        </div>
 
         {/* Portal de Evolução */}
         <section className="mx-auto max-w-7xl px-5 pb-20 sm:px-8 sm:pb-28">
@@ -372,7 +412,18 @@ export default function Home() {
         {/* Chamada final */}
         <section className="px-5 pb-20 sm:px-8 sm:pb-28">
           <div className="reveal-on-scroll relative mx-auto max-w-5xl overflow-hidden rounded-[2rem] glass-card px-6 py-14 text-center sm:rounded-[3rem] sm:px-14 sm:py-20">
-            <div aria-hidden="true" className="absolute inset-0 -z-10 mesh-bg" />
+            {/* Fundo: no tema claro, moldura de esculturas com o centro livre para o texto (vertical no celular, horizontal a partir do tablet); no escuro, o brilho ambiente */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+              <Image src="/images/pv-moldura-9x16.webp" alt="" fill sizes="100vw" className="object-cover md:hidden dark:hidden" />
+              <Image
+                src="/images/pv-moldura-16x9.webp"
+                alt=""
+                fill
+                sizes="(min-width: 1088px) 1024px, 100vw"
+                className="hidden object-cover md:block dark:hidden"
+              />
+              <div className="absolute inset-0 hidden mesh-bg dark:block" />
+            </div>
             <h2 className="font-serif text-[length:var(--font-size-section)] font-light leading-tight">
               Vamos <span className="italic">conversar?</span>
             </h2>

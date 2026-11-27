@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { Home, Lock, HeartHandshake, Snowflake, MessageSquare, CheckCircle2, ChevronDown, Sparkles, Cpu, Waves, Zap, Lightbulb, Thermometer } from "lucide-react";
+import { Home, Lock, HeartHandshake, MessageSquare, CheckCircle2, ChevronDown, Sparkles, Cpu, Thermometer } from "lucide-react";
 import { MarketingNav } from "@/components/marketing-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { pageMetadata } from "@/lib/seo";
@@ -13,6 +13,7 @@ export const metadata: Metadata = pageMetadata({
   title: "Criolipólise em casa em BH: atendimento a domicílio",
   description: "Criolipólise em casa em Belo Horizonte: a sessão acontece após avaliação individual e anamnese. Agende sua avaliação pelo WhatsApp.",
   path: "/criolipolise-em-casa",
+  image: { url: "/images/og-criolipolise-em-casa.jpg", width: 1200, height: 630, alt: "Criolipólise em casa · Luh Moura" },
 });
 
 const whatsappHref = clinicWhatsappUrl("Olá! Vi a página de Criolipólise em Casa e gostaria de agendar uma avaliação.");
@@ -39,22 +40,22 @@ const techFeatures = [
   {
     title: "Criolipólise",
     description: "O resfriamento controlado das placas atua sobre a gordura localizada, com aquecimento gradual da região ao final da sessão.",
-    icon: <Snowflake className="h-6 w-6 text-primary-ink" />
+    icon: "/images/icones/pv-icone-crio.webp",
   },
   {
     title: "Ultracavitação",
     description: "Ultrassom que atua sobre a gordura localizada e pode auxiliar na melhora do contorno corporal, de forma não invasiva.",
-    icon: <Waves className="h-6 w-6 text-primary-ink" />
+    icon: "/images/icones/pv-icone-ultracavitacao.webp",
   },
   {
     title: "Ondas de choque",
     description: "Ondas acústicas aplicadas na região, que podem contribuir para a melhora da textura da pele e do aspecto da celulite.",
-    icon: <Zap className="h-6 w-6 text-primary-ink" />
+    icon: "/images/icones/pv-icone-ondas.webp",
   },
   {
     title: "LED",
     description: "Fototerapia que pode estimular a produção de colágeno e contribuir para uma pele de aspecto mais uniforme.",
-    icon: <Lightbulb className="h-6 w-6 text-primary-ink" />
+    icon: "/images/icones/pv-icone-led.webp",
   },
 ];
 
@@ -143,17 +144,19 @@ export default function CriolipoliseEmCasa() {
                 </p>
               </div>
             </div>
-            <div className="relative aspect-[4/3] max-w-lg w-full mx-auto rounded-[3rem] overflow-hidden shadow-2xl shadow-primary/10">
-              <Image src="/images/cta-banner.webp" alt="" fill sizes="(min-width: 1024px) 560px, 100vw" className="object-cover" priority />
-            </div>
+            <figure className="max-w-lg w-full mx-auto">
+              <div className="relative aspect-[4/3] w-full rounded-[3rem] overflow-hidden shadow-2xl shadow-primary/10">
+                <Image src="/images/pv-crio-casa-4x3.webp" alt="" fill sizes="(min-width: 560px) 512px, calc(100vw - 48px)" className="object-cover" priority />
+              </div>
+              <figcaption className="mt-2 text-xs text-muted text-center lg:text-left">Imagem ilustrativa criada com IA.</figcaption>
+            </figure>
           </section>
 
           {/* O que é */}
           <section className="grid lg:grid-cols-2 gap-16 items-center sda-reveal">
-            <div className="flex justify-center lg:justify-start order-2 lg:order-1">
-              <div className="h-32 w-32 rounded-[2.5rem] bg-card flex items-center justify-center shadow-xl shadow-primary/10 bg-texture">
-                <Snowflake className="h-14 w-14 text-primary-ink" />
-              </div>
+            {/* Imagem só decorativa: aparece a partir do desktop para não alongar a página no celular. */}
+            <div className="hidden lg:block lg:order-1 relative aspect-square w-full max-w-md mx-auto rounded-[2rem] overflow-hidden shadow-2xl shadow-primary/10">
+              <Image src="/images/pv-crio-geada-1x1.webp" alt="" fill sizes="448px" className="object-cover" />
             </div>
             <div className="order-1 lg:order-2 space-y-6 text-center lg:text-left">
               <h2 className="font-serif text-[length:var(--font-size-section)] font-light leading-[1.05]">
@@ -182,16 +185,16 @@ export default function CriolipoliseEmCasa() {
               </p>
             </div>
             <div className="grid lg:grid-cols-2 gap-16 items-center">
-              {/* Imagem só decorativa (sem aparelho nem marca): aparece a partir do desktop para não alongar a página no celular.
-                  O recorte quadrado preso ao topo esconde a marca d'água do canto inferior do arquivo (1000×1241). */}
+              {/* Imagem só decorativa (sem aparelho nem marca): aparece a partir do desktop para não alongar a página no celular. */}
               <div className="hidden lg:block relative aspect-square w-full max-w-md mx-auto rounded-[2rem] overflow-hidden shadow-2xl shadow-primary/10">
-                <Image src="/images/body-sculpt.webp" alt="" fill sizes="448px" className="object-cover object-top" />
+                <Image src="/images/pv-4em1-mosaico-1x1.webp" alt="" fill sizes="448px" className="object-cover" />
               </div>
               <div className="space-y-10">
                 {techFeatures.map((feature, i) => (
                   <div key={i} className="flex gap-5">
-                    <div className="h-12 w-12 rounded-xl bg-card flex items-center justify-center shadow-lg shadow-primary/5 bg-texture shrink-0">
-                      {feature.icon}
+                    {/* Ícone 3D com transparência: sem fundo nem sombra no quadradinho, que só apareceriam nos cantos. */}
+                    <div className="h-12 w-12 shrink-0">
+                      <Image src={feature.icon} alt="" width={96} height={96} sizes="48px" className="h-12 w-12" />
                     </div>
                     <div className="space-y-1.5">
                       <h3 className="font-serif text-lg font-medium">{feature.title}</h3>

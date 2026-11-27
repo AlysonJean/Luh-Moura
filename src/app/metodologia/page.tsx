@@ -62,7 +62,9 @@ export default function Metodologia() {
               </p>
             </div>
             <div className="relative aspect-[3/4] max-w-md w-full mx-auto rounded-[3rem] overflow-hidden shadow-2xl shadow-primary/10">
-              <Image src="/images/dra-assinatura.webp" alt="Dra. Luh Moura" fill sizes="(min-width: 1024px) 480px, 100vw" className="object-cover object-top" priority />
+              {/* Foto real com o fundo da marca: claro no tema claro, noir no escuro (como na home) */}
+              <Image src="/images/dra-home-4x5.webp" alt="Dra. Luh Moura, biomédica" fill sizes="(min-width: 496px) 448px, calc(100vw - 48px)" className="object-cover object-top dark:hidden" priority />
+              <Image src="/images/dra-home-noir-4x5.webp" alt="Dra. Luh Moura, biomédica" fill sizes="(min-width: 496px) 448px, calc(100vw - 48px)" className="hidden object-cover object-top dark:block" />
             </div>
           </section>
 
@@ -99,7 +101,7 @@ export default function Metodologia() {
                 </div>
                 <div className="flex-1 flex justify-center">
                    <div className="relative h-72 w-72 md:h-80 md:w-80 rounded-full overflow-hidden border-[6px] border-card shadow-2xl shadow-primary/20">
-                      <Image src="/images/seal-excellence.webp" alt="" fill sizes="320px" className="object-cover" />
+                      <Image src="/images/pv-infinito-1x1.webp" alt="" fill sizes="(min-width: 768px) 320px, 288px" className="object-cover" />
                    </div>
                 </div>
              </div>

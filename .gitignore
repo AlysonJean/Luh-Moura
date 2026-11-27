@@ -58,3 +58,4 @@ brain/
 
 # Originais de imagem e vídeo gerados com IA (pesados): só as versões otimizadas vão para public/
 /midia-ia/
+/imagens-site/

@@ -71,7 +71,7 @@ function PatientLogin() {
     <div className="space-y-8">
       <div className="text-center space-y-2">
         <div className="relative h-16 w-16 rounded-full overflow-hidden mx-auto mb-2 ring-4 ring-card shadow-lg shadow-primary/10">
-          <Image src="/images/dra-login.webp" alt="Dra. Luh Moura" fill sizes="64px" className="object-cover object-top" />
+          <Image src="/images/dra-avatar-1x1.webp" alt="Dra. Luh Moura, biomédica" fill sizes="64px" className="object-cover object-center" />
         </div>
         <h2 className="font-serif text-xl font-light">Bem-vinda</h2>
         <p className="text-xs text-muted font-light leading-relaxed">
@@ -181,45 +181,62 @@ function LoginContent() {
         </filter>
       </svg>
 
-      <div className="w-full max-w-md space-y-8 rounded-[1.75rem] sm:rounded-[2.5rem] glass-card p-6 sm:p-10 shadow-2xl border-primary/10 animate-in fade-in zoom-in-95 duration-700">
-        <div className="flex flex-col items-center text-center space-y-4">
-          <Logo variant="vertical" className="h-[120px]" priority />
+      {/* A partir de lg, tela dividida: o formulário e um painel decorativo ao lado. No celular e no tablet, só o formulário, como antes. */}
+      <div className="w-full max-w-md lg:flex lg:max-w-5xl lg:items-center lg:justify-center lg:gap-16">
+        <div className="w-full max-w-md space-y-8 rounded-[1.75rem] sm:rounded-[2.5rem] glass-card p-6 sm:p-10 shadow-2xl border-primary/10 animate-in fade-in zoom-in-95 duration-700">
+          <div className="flex flex-col items-center text-center space-y-4">
+            <Logo variant="vertical" className="h-[120px]" priority />
+          </div>
+
+          {token ? (
+            <AutoLogin token={token} />
+          ) : (
+            <>
+              <div className="flex rounded-2xl bg-secondary/30 p-1">
+                <button
+                  type="button"
+                  onClick={() => setTab('patient')}
+                  className={`flex-1 min-h-11 rounded-xl py-2 text-xs font-medium uppercase tracking-widest transition-all ${
+                    tab === 'patient' ? 'bg-card shadow-sm text-primary-ink' : 'text-muted'
+                  }`}
+                >
+                  Paciente
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTab('staff')}
+                  className={`flex-1 min-h-11 rounded-xl py-2 text-xs font-medium uppercase tracking-widest transition-all ${
+                    tab === 'staff' ? 'bg-card shadow-sm text-primary-ink' : 'text-muted'
+                  }`}
+                >
+                  Equipe
+                </button>
+              </div>
+
+              {tab === 'patient' ? <PatientLogin /> : <StaffLogin />}
+            </>
+          )}
+
+          <div className="pt-4 text-center border-t border-primary/5">
+            <p className="text-xs text-muted uppercase tracking-[0.3em] font-medium">
+              Acesso individual e protegido
+            </p>
+          </div>
         </div>
 
-        {token ? (
-          <AutoLogin token={token} />
-        ) : (
-          <>
-            <div className="flex rounded-2xl bg-secondary/30 p-1">
-              <button
-                type="button"
-                onClick={() => setTab('patient')}
-                className={`flex-1 min-h-11 rounded-xl py-2 text-xs font-medium uppercase tracking-widest transition-all ${
-                  tab === 'patient' ? 'bg-card shadow-sm text-primary-ink' : 'text-muted'
-                }`}
-              >
-                Paciente
-              </button>
-              <button
-                type="button"
-                onClick={() => setTab('staff')}
-                className={`flex-1 min-h-11 rounded-xl py-2 text-xs font-medium uppercase tracking-widest transition-all ${
-                  tab === 'staff' ? 'bg-card shadow-sm text-primary-ink' : 'text-muted'
-                }`}
-              >
-                Equipe
-              </button>
-            </div>
-
-            {tab === 'patient' ? <PatientLogin /> : <StaffLogin />}
-          </>
-        )}
-
-        <div className="pt-4 text-center border-t border-primary/5">
-          <p className="text-xs text-muted uppercase tracking-[0.3em] font-medium">
-            Acesso individual e protegido
-          </p>
-        </div>
+        {/* Painel decorativo (lg+). Sem priority: escondido abaixo de lg, o carregamento lento não baixa a imagem no celular. */}
+        <figure className="hidden w-full max-w-md animate-in fade-in duration-700 lg:block xl:max-w-lg">
+          <div className="relative aspect-[4/5] overflow-hidden rounded-[2.5rem] shadow-2xl dark:ring-1 dark:ring-primary/25">
+            <Image
+              src="/images/pv-escultura-escura-4x5.webp"
+              alt=""
+              fill
+              sizes="(min-width: 1280px) 512px, 448px"
+              className="object-cover"
+            />
+          </div>
+          <figcaption className="mt-2 text-xs text-muted">Ilustração criada com IA.</figcaption>
+        </figure>
       </div>
     </div>
   );
