@@ -4,7 +4,7 @@ import Image from "next/image";
 import { ArrowRight, Camera, Check, CheckCircle2, ChevronRight, Clock, MapPin, MessageCircle, Snowflake } from "lucide-react";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
-import { PorcelainScene } from "@/components/home/porcelain-scene";
+import { BustoGiro } from "@/components/home/busto-giro";
 import { TiltCard } from "@/components/home/tilt-card";
 import { Marquee } from "@/components/home/marquee";
 import { WhatsappIcon } from "@/components/whatsapp-icon";
@@ -99,10 +99,11 @@ export default function Home() {
 
       <main>
         {/* Abertura imersiva: escultura 3D interativa e título. Até o tablet em pé, a escultura vem antes e o botão principal cabe na primeira tela; duas colunas a partir de lg e no celular deitado (variante deitado, em globals.css). */}
-        <section className="relative">
+        {/* No tema claro, faixa bege de estúdio no mesmo tom do fundo do vídeo do busto (ele se funde com ela); no escuro, a página */}
+        <section className="relative bg-[linear-gradient(90deg,#ECE6DC_0%,#EAE3D9_50%,#E3DBD0_100%)] dark:bg-none">
           <div className="mx-auto grid max-w-7xl items-center gap-2 px-5 pb-14 pt-20 sm:px-8 sm:pt-28 lg:min-h-[92svh] lg:grid-cols-[1.1fr_0.9fr] lg:gap-8 lg:pb-20 lg:pt-28 deitado:grid-cols-[1.1fr_0.9fr] deitado:gap-6 deitado:pb-10">
             <div className="relative -mx-5 h-[36svh] min-h-[240px] max-h-[360px] sm:mx-0 lg:order-2 lg:h-[min(76svh,680px)] lg:max-h-none deitado:order-2 deitado:h-[72svh] deitado:min-h-0 deitado:max-h-none">
-              <PorcelainScene className="h-full w-full" />
+              <BustoGiro className="h-full w-full" />
             </div>
 
             <div className="relative z-10 -mt-6 space-y-6 text-center lg:order-1 lg:mt-0 lg:space-y-8 lg:text-left deitado:order-1 deitado:mt-0 deitado:space-y-4 deitado:text-left">

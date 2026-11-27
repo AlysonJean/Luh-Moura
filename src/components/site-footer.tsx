@@ -110,6 +110,7 @@ export function SiteFooter() {
           As indicações dependem de avaliação individual. Todo procedimento tem contraindicações e pode causar efeitos adversos, e os resultados variam de pessoa
           para pessoa.
         </p>
+        <p>Ilustrações decorativas criadas com inteligência artificial. Elas não mostram pacientes nem resultados.</p>
       </div>
 
       <div className="mx-auto mt-8 flex max-w-7xl flex-col items-start gap-4 px-5 sm:px-8 md:flex-row md:items-center md:justify-between">

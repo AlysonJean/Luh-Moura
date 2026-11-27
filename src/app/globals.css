@@ -5,21 +5,6 @@
 @custom-variant deitado (@media (orientation: landscape) and (min-width: 48rem) and (max-width: 63.99rem));
 
 @theme {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-primary: var(--primary);
-  --color-primary-ink: var(--primary-ink);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
@@ -38,10 +23,27 @@
 
 /*
  * Identidade v1.0: Cormorant Garamond nos títulos, Jost nos textos.
- * "inline" é obrigatório aqui: as variáveis do next/font (--font-jost, --font-cormorant) ficam no <body>, e não na raiz.
+ * "inline" é obrigatório para as fontes: as variáveis do next/font (--font-jost, --font-cormorant) ficam no <body>, e não na raiz.
  * Sem inline, o Tailwind resolvia var(--font-jost) em :root, onde ela não existe, e o site inteiro caía na fonte do sistema.
  */
 @theme inline {
+  /* Cores também inline: as classes leem var(--background) etc. no próprio elemento. Assim uma seção com a classe
+     .dark (como o topo escuro da home) troca de paleta mesmo com o site no tema claro. */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
   --font-sans: var(--font-jost), "Jost", "Helvetica Neue", Arial, sans-serif;
   --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
 }
