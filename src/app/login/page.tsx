@@ -6,18 +6,24 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import { Loader2 } from 'lucide-react';
 import { LogoMark } from '@/components/logo';
+import { ACCESS_LINK_TTL_HOURS, clinicWhatsappUrl } from '@/lib/clinic';
 
-function AutoLogin({ token, phone }: { token: string; phone: string }) {
+const REQUEST_ACCESS_URL = clinicWhatsappUrl('Olá! Gostaria de receber meu link de acesso ao portal.');
+
+function AutoLogin({ token }: { token: string }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
 
-    signIn('credentials', { identifier: phone, token, redirect: false }).then((result) => {
+    // Tira o token da barra de endereço e do histórico assim que ele é lido.
+    window.history.replaceState(null, '', '/login');
+
+    signIn('credentials', { token, redirect: false }).then((result) => {
       if (cancelled) return;
       if (result?.error) {
-        setError('Link inválido ou expirado. Gere um novo link de acesso.');
+        setError('Este link expirou ou já foi usado. Peça um novo à clínica pelo WhatsApp.');
       } else {
         router.replace('/portal');
       }
@@ -26,12 +32,20 @@ function AutoLogin({ token, phone }: { token: string; phone: string }) {
     return () => {
       cancelled = true;
     };
-  }, [token, phone, router]);
+  }, [token, router]);
 
   if (error) {
     return (
       <div className="text-center space-y-4">
         <p className="text-sm font-bold text-red-500">{error}</p>
+        <a
+          href={REQUEST_ACCESS_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex w-full items-center justify-center gap-3 rounded-2xl bg-[#25D366] py-4 px-4 text-xs font-medium uppercase tracking-[0.3em] text-white transition-all active:scale-[0.98]"
+        >
+          Pedir novo link
+        </a>
         <button
           type="button"
           onClick={() => router.replace('/login')}
@@ -52,110 +66,30 @@ function AutoLogin({ token, phone }: { token: string; phone: string }) {
 }
 
 function PatientLogin() {
-  const [phone, setPhone] = useState('');
-  const [step, setStep] = useState<'input' | 'verify'>('input');
-  const [whatsappLink, setWhatsappLink] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const handleGenerateLink = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setError(null);
-
-    try {
-      const res = await fetch('/api/auth/request-link', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ whatsapp: phone }),
-      });
-      const data = await res.json();
-
-      if (data.whatsappLink) {
-        setWhatsappLink(data.whatsappLink);
-      } else {
-        setWhatsappLink(null);
-      }
-      setStep('verify');
-    } catch {
-      setError('Não foi possível gerar o link. Tente novamente.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  if (step === 'input') {
-    return (
-      <div className="space-y-8">
-        <div className="text-center space-y-2">
-          <div className="relative h-16 w-16 rounded-full overflow-hidden mx-auto mb-2 ring-4 ring-white shadow-lg shadow-primary/10">
-            <Image src="/images/dra-login.webp" alt="Dra. Luh Moura" fill sizes="64px" className="object-cover object-top" />
-          </div>
-          <h2 className="text-xl font-medium tracking-tight">Bem-vinda</h2>
-          <p className="text-xs text-muted font-medium">
-            Insira seu WhatsApp para receber o link de acesso.
-          </p>
-        </div>
-
-        <form onSubmit={handleGenerateLink} className="space-y-6">
-          <div className="relative group">
-            <input
-              type="tel"
-              placeholder="(31) 90000-0000"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              className="block w-full rounded-2xl border border-primary/20 bg-white/50 px-4 py-5 text-xl text-center font-medium tracking-widest focus:border-primary focus:ring-8 focus:ring-primary/10 outline-none transition-all placeholder:opacity-30"
-              required
-            />
-          </div>
-
-          {error && <p className="text-center text-xs font-bold text-red-500">{error}</p>}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-2xl bg-primary py-5 px-4 text-xs font-medium uppercase tracking-[0.3em] text-foreground shadow-2xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-60"
-          >
-            {loading ? 'Gerando...' : 'Gerar Link de Acesso'}
-          </button>
-        </form>
-      </div>
-    );
-  }
-
   return (
-    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-      <div className="text-center space-y-3">
-        <h2 className="text-2xl font-medium tracking-tighter">
-          {whatsappLink ? 'Link Pronto!' : 'Verifique seu WhatsApp'}
-        </h2>
+    <div className="space-y-8">
+      <div className="text-center space-y-2">
+        <div className="relative h-16 w-16 rounded-full overflow-hidden mx-auto mb-2 ring-4 ring-white shadow-lg shadow-primary/10">
+          <Image src="/images/dra-login.webp" alt="Dra. Luh Moura" fill sizes="64px" className="object-cover object-top" />
+        </div>
+        <h2 className="text-xl font-medium tracking-tight">Bem-vinda</h2>
         <p className="text-xs text-muted font-medium leading-relaxed">
-          {whatsappLink
-            ? 'Clique no botão abaixo para abrir seu WhatsApp e enviar o link para **você mesma**. Depois, basta clicar no link na conversa.'
-            : 'Se este número estiver cadastrado, você receberá um link de acesso. Verifique seu WhatsApp.'}
+          Seu acesso ao portal chega pelo WhatsApp, enviado pela clínica. Abra a mensagem e toque no link para entrar.
         </p>
       </div>
 
-      <div className="space-y-4">
-        {whatsappLink && (
-          <a
-            href={whatsappLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex w-full items-center justify-center gap-3 rounded-2xl bg-[#25D366] py-5 px-4 text-xs font-medium uppercase tracking-[0.3em] text-white shadow-2xl shadow-[#25D366]/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
-          >
-            Abrir WhatsApp
-          </a>
-        )}
+      <a
+        href={REQUEST_ACCESS_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex w-full items-center justify-center gap-3 rounded-2xl bg-[#25D366] py-5 px-4 text-xs font-medium uppercase tracking-[0.3em] text-white shadow-2xl shadow-[#25D366]/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
+      >
+        Pedir meu link pelo WhatsApp
+      </a>
 
-        <button
-          type="button"
-          onClick={() => setStep('input')}
-          className="w-full py-2 text-[10px] font-medium uppercase tracking-widest text-muted hover:text-primary transition-colors"
-        >
-          Voltar e alterar número
-        </button>
-      </div>
+      <p className="text-center text-[10px] text-muted font-medium leading-relaxed">
+        Por segurança, cada link vale por {ACCESS_LINK_TTL_HOURS} horas e funciona uma única vez.
+      </p>
     </div>
   );
 }
@@ -228,7 +162,6 @@ function StaffLogin() {
 function LoginContent() {
   const searchParams = useSearchParams();
   const token = searchParams.get('token');
-  const phone = searchParams.get('phone');
   const [tab, setTab] = useState<'patient' | 'staff'>('patient');
 
   return (
@@ -258,8 +191,8 @@ function LoginContent() {
           </div>
         </div>
 
-        {token && phone ? (
-          <AutoLogin token={token} phone={phone} />
+        {token ? (
+          <AutoLogin token={token} />
         ) : (
           <>
             <div className="flex rounded-2xl bg-secondary/30 p-1">

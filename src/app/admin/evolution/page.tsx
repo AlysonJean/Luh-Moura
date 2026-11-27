@@ -1,6 +1,7 @@
 import React from 'react';
 import { ImageAnnotator } from '@/components/image-annotator';
 import { EvolutionPatientPicker } from '@/components/evolution-patient-picker';
+import { PatientAccessLinkButton } from '@/components/patient-access-link-button';
 import { ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
 import { db } from '@/lib/db';
@@ -51,6 +52,14 @@ export default async function EvolutionPage({
         </header>
 
         <EvolutionPatientPicker patients={patients} selectedId={patientId} />
+
+        {selectedPatient && (
+          <PatientAccessLinkButton
+            key={selectedPatient.id}
+            patientId={selectedPatient.id}
+            patientName={selectedPatient.name}
+          />
+        )}
 
         {selectedPatient ? (
           <section className="animate-in fade-in slide-in-from-bottom-4 duration-700">

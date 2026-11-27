@@ -1,9 +1,14 @@
 import NextAuth from "next-auth"
 import Credentials from "next-auth/providers/credentials"
-import { hashToken, verifyPassword } from "@/lib/crypto"
+import { generateToken, hashPassword, hashToken, verifyPassword } from "@/lib/crypto"
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
 import type { AppRole } from "@/lib/auth-roles"
 
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 12 // 12 horas
+const RATE_WINDOW_MS = 15 * 60 * 1000 // 15 minutos
+
+// Hash descartável para gastar o mesmo tempo quando o e-mail não existe (não revela quem é da equipe).
+let dummyPasswordHash: string | undefined
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: {
@@ -14,37 +19,33 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     Credentials({
       name: "Acesso",
       credentials: {
-        identifier: { label: "WhatsApp ou e-mail", type: "text" },
+        identifier: { label: "E-mail", type: "text" },
         token: { label: "Código de acesso", type: "text" },
         password: { label: "Senha", type: "password" },
       },
-      async authorize(credentials) {
-        const identifier = credentials?.identifier as string | undefined
-        if (!identifier) return null
-
+      async authorize(credentials, request) {
         const { db } = await import("@/lib/db")
+        const ip = getClientIp(request)
 
-        // 1. Acesso da paciente via link mágico (token único, com expiração, enviado por WhatsApp)
-        if (credentials?.token) {
-          const tokenHash = hashToken(credentials.token as string)
+        // 1. Paciente: link de acesso de uso único, gerado pela equipe e enviado por WhatsApp
+        //    (src/lib/patient-access.ts). O token sozinho identifica a paciente.
+        const token = typeof credentials?.token === "string" ? credentials.token : ""
+        if (token) {
+          if (!checkRateLimit(`token:${ip}`, 10, RATE_WINDOW_MS)) return null
 
           const loginToken = await db.loginToken.findUnique({
-            where: { tokenHash },
+            where: { tokenHash: hashToken(token) },
             include: { patient: true },
           })
 
-          const isValid =
-            loginToken &&
-            !loginToken.usedAt &&
-            loginToken.expiresAt > new Date() &&
-            loginToken.patient.whatsapp === identifier
+          if (!loginToken || loginToken.usedAt || loginToken.expiresAt <= new Date()) return null
 
-          if (!isValid || !loginToken) return null
-
-          await db.loginToken.update({
-            where: { id: loginToken.id },
+          // Marca como usado de forma atômica: se o link for aberto duas vezes ao mesmo tempo, só uma entra.
+          const { count } = await db.loginToken.updateMany({
+            where: { id: loginToken.id, usedAt: null },
             data: { usedAt: new Date() },
           })
+          if (count !== 1) return null
 
           return {
             id: loginToken.patient.id,
@@ -54,26 +55,38 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           }
         }
 
-        // 2. Acesso da equipe (ADMIN/ASSISTANT) via e-mail + senha
-        if (credentials?.password) {
-          const user = await db.user.findUnique({ where: { email: identifier } })
+        // 2. Equipe (ADMIN/ASSISTANT): e-mail + senha
+        const identifier = typeof credentials?.identifier === "string" ? credentials.identifier.trim() : ""
+        const password = typeof credentials?.password === "string" ? credentials.password : ""
+        if (!identifier || !password) return null
 
-          if (!user?.passwordHash) return null
-          if (!verifyPassword(credentials.password as string, user.passwordHash)) return null
-
-          await db.auditLog.create({
-            data: { userId: user.id, action: "LOGIN" },
-          })
-
-          return {
-            id: user.id,
-            name: user.name,
-            email: user.email,
-            role: user.role as AppRole,
-          }
+        if (
+          !checkRateLimit(`pwd:${ip}:${identifier}`, 5, RATE_WINDOW_MS) ||
+          !checkRateLimit(`pwd-ip:${ip}`, 20, RATE_WINDOW_MS)
+        ) {
+          return null
         }
 
-        return null
+        const user = await db.user.findUnique({ where: { email: identifier } })
+
+        if (!user?.passwordHash) {
+          verifyPassword(password, (dummyPasswordHash ??= hashPassword(generateToken())))
+          return null
+        }
+
+        if (!verifyPassword(password, user.passwordHash)) {
+          await db.auditLog.create({ data: { userId: user.id, action: "LOGIN_FAILED", details: `ip=${ip}` } })
+          return null
+        }
+
+        await db.auditLog.create({ data: { userId: user.id, action: "LOGIN" } })
+
+        return {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          role: user.role as AppRole,
+        }
       },
     }),
   ],
