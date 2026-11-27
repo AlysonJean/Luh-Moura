@@ -8,9 +8,10 @@ type ThemeToggleProps = {
   size?: "sm" | "default"
 }
 
+// Mobile-first: os dois tamanhos têm pelo menos 44px de área de toque
 const SIZES = {
-  sm: { button: "h-9 w-9", icon: "h-4 w-4" },
-  default: { button: "h-10 w-10", icon: "h-[1.2rem] w-[1.2rem]" },
+  sm: { button: "h-11 w-11", icon: "h-4 w-4" },
+  default: { button: "h-11 w-11", icon: "h-[1.15rem] w-[1.15rem]" },
 }
 
 export function ThemeToggle({ size = "default" }: ThemeToggleProps) {
@@ -35,8 +36,8 @@ export function ThemeToggle({ size = "default" }: ThemeToggleProps) {
       className={`relative inline-flex ${button} shrink-0 items-center justify-center rounded-full bg-secondary/50 backdrop-blur-sm border border-border/50 transition-all hover:bg-secondary active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary/20`}
       aria-label="Alternar tema"
     >
-      <Sun className={`${icon} rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0 text-primary`} />
-      <Moon className={`absolute ${icon} rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100 text-primary`} />
+      <Sun className={`${icon} rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0 text-primary-ink`} />
+      <Moon className={`absolute ${icon} rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100 text-primary-ink`} />
     </button>
   )
 }

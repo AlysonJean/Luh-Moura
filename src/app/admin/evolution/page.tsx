@@ -43,7 +43,7 @@ export default async function EvolutionPage({
             href="/admin"
             className="p-2 rounded-xl bg-secondary border border-border hover:bg-secondary/80 transition-all active:scale-95"
           >
-            <ChevronLeft className="h-6 w-6 text-primary" />
+            <ChevronLeft className="h-6 w-6 text-primary-ink" />
           </Link>
           <div>
             <h1 className="font-serif italic text-2xl font-medium tracking-tight text-foreground">Mapeamento do Paciente</h1>
@@ -74,7 +74,7 @@ export default async function EvolutionPage({
         )}
 
         <footer className="text-center py-8">
-           <p className="text-[10px] uppercase font-bold tracking-[0.2em] text-muted-foreground/40">
+           <p className="text-xs uppercase font-medium tracking-[0.2em] text-muted-foreground/40">
               Luh Moura Estética © 2026 • Visual Evolution Protocol
            </p>
         </footer>

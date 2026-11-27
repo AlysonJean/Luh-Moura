@@ -1,29 +1,48 @@
-import type { Metadata } from "next";
-import { Montserrat, Cormorant_Garamond } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Jost, Cormorant_Garamond } from "next/font/google";
 import "@/app/globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 
-const montserrat = Montserrat({
+// Identidade v1.0: Jost (textos, botões, rótulos) + Cormorant Garamond (títulos e frases)
+const jost = Jost({
   subsets: ["latin"],
-  variable: "--font-montserrat",
+  weight: ["200", "300", "400", "500"],
+  variable: "--font-jost",
+  display: "swap",
 });
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["300", "400", "500", "600"],
   style: ["normal", "italic"],
   variable: "--font-cormorant",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
   title: "Luh Moura | Estética Avançada",
-  description: "Sistema de gestão e acompanhamento estético.",
+  description: "Estética avançada com protocolos personalizados, tecnologia e acolhimento.",
+  applicationName: "Luh Moura",
+  appleWebApp: { title: "Luh Moura", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
   openGraph: {
     title: "Luh Moura | Estética Avançada",
-    description: "Sistema de gestão e acompanhamento estético.",
+    description: "Estética avançada com protocolos personalizados, tecnologia e acolhimento.",
+    locale: "pt_BR",
+    type: "website",
     images: [{ url: "/images/og-image.webp", width: 1200, height: 630, alt: "Luh Moura Estética Avançada" }],
   },
+};
+
+// Mobile-first: largura do aparelho e cor da barra do navegador no tom de cada tema
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FBF6F4" },
+    { media: "(prefers-color-scheme: dark)", color: "#1E1719" },
+  ],
 };
 
 export default function RootLayout({
@@ -33,7 +52,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR" suppressHydrationWarning>
-      <body className={`${montserrat.variable} ${cormorant.variable} font-sans`}>
+      <body className={`${jost.variable} ${cormorant.variable} font-sans`}>
         <ThemeProvider
           attribute="class"
           defaultTheme="light"

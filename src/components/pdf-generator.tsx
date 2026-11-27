@@ -4,6 +4,7 @@ import React from 'react';
 import { PDFDownloadLink } from '@react-pdf/renderer';
 import { BudgetPDF } from '@/components/pdf/budget-pdf';
 import { FileDown, FileText, Send } from 'lucide-react';
+import { buttonClass } from "@/lib/ui";
 
 export function PDFGenerator() {
   const mockData = {
@@ -21,10 +22,10 @@ export function PDFGenerator() {
     <div className="rounded-3xl bg-card border border-border p-6 shadow-xl space-y-6">
       <div className="flex items-center gap-3">
         <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
-          <FileText className="h-5 w-5 text-primary" />
+          <FileText className="h-5 w-5 text-primary-ink" />
         </div>
         <div>
-          <h2 className="text-xl font-bold">Documentos & Orçamentos</h2>
+          <h2 className="text-xl font-medium">Documentos & Orçamentos</h2>
           <p className="text-sm text-muted-foreground">Gere documentos oficiais em um clique</p>
         </div>
       </div>
@@ -32,7 +33,7 @@ export function PDFGenerator() {
       <div className="grid gap-4">
         <div className="p-4 rounded-2xl bg-secondary/30 border border-border flex items-center justify-between group hover:border-primary/50 transition-all">
           <div className="flex flex-col">
-            <span className="text-sm font-bold">Próximo Orçamento</span>
+            <span className="text-sm font-medium">Próximo Orçamento</span>
             <span className="text-xs text-muted-foreground">Paciente: {mockData.patientName}</span>
           </div>
 
@@ -40,7 +41,7 @@ export function PDFGenerator() {
             <PDFDownloadLink 
               document={<BudgetPDF {...mockData} />} 
               fileName={`orcamento_${mockData.patientName.replace(/\s+/g, '_')}.pdf`}
-              className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-foreground hover:bg-primary/90 transition-all active:scale-95"
+              className={buttonClass({ size: "sm" })}
             >
               {({ loading }) => (
                 <>
@@ -53,7 +54,7 @@ export function PDFGenerator() {
             <button 
               title="Enviar Orçamento por WhatsApp/E-mail"
               aria-label="Enviar Orçamento por WhatsApp/E-mail"
-              className="p-2 rounded-xl bg-white border border-border text-primary hover:bg-primary/5 transition-all"
+              className="p-2 rounded-xl bg-card border border-border text-primary-ink hover:bg-primary/5 transition-all"
             >
                <Send className="h-4 w-4" />
             </button>

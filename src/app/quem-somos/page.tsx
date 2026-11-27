@@ -4,6 +4,7 @@ import Image from "next/image";
 import { GraduationCap, HeartHandshake, ShieldCheck, Sparkles, ChevronRight, MapPin } from "lucide-react";
 import { MarketingNav } from "@/components/marketing-nav";
 import { NoiseFilter } from "@/components/noise-filter";
+import { buttonClass } from "@/lib/ui";
 
 export const metadata: Metadata = {
   title: "Quem Somos | Luh Moura Estética Avançada",
@@ -16,17 +17,17 @@ export default function QuemSomos() {
     {
       title: "Ética & Transparência",
       description: "Avaliações honestas, expectativas realistas e indicações que priorizam sempre o seu bem-estar — nunca o procedimento pelo procedimento.",
-      icon: <ShieldCheck className="h-6 w-6 text-primary" />
+      icon: <ShieldCheck className="h-6 w-6 text-primary-ink" />
     },
     {
       title: "Cuidado Humanizado",
       description: "Cada jornada é acompanhada de perto, com escuta atenta e acolhimento em todas as etapas — do diagnóstico ao pós-tratamento.",
-      icon: <HeartHandshake className="h-6 w-6 text-primary" />
+      icon: <HeartHandshake className="h-6 w-6 text-primary-ink" />
     },
     {
       title: "Atualização Contínua",
       description: "Formação técnica em constante evolução, com participação em congressos e certificações nas técnicas mais avançadas de estética.",
-      icon: <GraduationCap className="h-6 w-6 text-primary" />
+      icon: <GraduationCap className="h-6 w-6 text-primary-ink" />
     }
   ];
 
@@ -45,17 +46,17 @@ export default function QuemSomos() {
               <Image src="/images/dra-metodologia.webp" alt="Dra. Luh Moura" fill sizes="(min-width: 1024px) 480px, 100vw" className="object-cover" priority />
             </div>
             <div className="order-1 lg:order-2 text-center lg:text-left space-y-10">
-              <div className="inline-flex items-center gap-3 rounded-full border border-primary/20 bg-white px-6 py-2.5 text-[10px] font-medium uppercase tracking-[0.3em] text-primary shadow-sm">
+              <div className="inline-flex items-center gap-3 rounded-full border border-primary/20 bg-card px-6 py-2.5 text-xs font-medium uppercase tracking-[0.3em] text-primary-ink shadow-sm">
                 Fundadora & Esteticista
               </div>
-              <h1 className="text-[var(--font-size-hero)] font-medium leading-[0.85] tracking-tighter text-foreground">
+              <h1 className="font-serif text-[length:var(--font-size-hero)] font-light leading-[0.95] text-foreground">
                 Quem é <br />
-                <span className="font-serif text-gradient-rose italic font-medium">Dra. Luh Moura.</span>
+                <span className="text-gradient-rose italic">Dra. Luh Moura.</span>
               </h1>
-              <p className="text-xl text-muted-foreground font-medium leading-relaxed max-w-xl mx-auto lg:mx-0">
+              <p className="text-lg sm:text-xl text-muted-foreground font-light leading-relaxed max-w-xl mx-auto lg:mx-0">
                 Biomédica e esteticista especializada em estética avançada, a Dra. Luh Moura uniu rigor científico e sensibilidade artística para criar uma clínica onde cada protocolo é uma assinatura: único, ético e profundamente humano.
               </p>
-              <p className="text-muted-foreground/80 font-medium leading-relaxed max-w-xl mx-auto lg:mx-0">
+              <p className="text-muted-foreground/80 font-light leading-relaxed max-w-xl mx-auto lg:mx-0">
                 Sua trajetória começou no estudo aprofundado da anatomia facial e corporal e se consolidou em especializações nas técnicas mais avançadas de harmonização, bioestimulação e tecnologia estética — sempre com um compromisso: revelar a melhor versão de cada paciente, com naturalidade.
               </p>
             </div>
@@ -64,23 +65,23 @@ export default function QuemSomos() {
           {/* Values */}
           <section className="space-y-16 sda-reveal">
             <div className="max-w-2xl mx-auto text-center space-y-6">
-              <div className="inline-flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.4em] text-primary">
+              <div className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.4em] text-primary-ink">
                 <Sparkles className="h-4 w-4" />
                 O Que Nos Move
               </div>
-              <h2 className="text-[var(--font-size-section)] font-medium leading-none tracking-tighter">
+              <h2 className="font-serif text-[length:var(--font-size-section)] font-light leading-[1.05]">
                 Valores que <br />
-                <span className="font-serif text-gradient-rose italic font-medium">guiam cada decisão.</span>
+                <span className="text-gradient-rose italic">guiam cada decisão.</span>
               </h2>
             </div>
             <div className="grid md:grid-cols-3 gap-12">
               {values.map((value, i) => (
                 <div key={i} className="space-y-6 group">
-                  <div className="h-16 w-16 rounded-2xl bg-white flex items-center justify-center shadow-xl shadow-primary/5 group-hover:scale-110 transition-transform bg-texture">
+                  <div className="h-16 w-16 rounded-2xl bg-card flex items-center justify-center shadow-xl shadow-primary/5 group-hover:scale-110 transition-transform bg-texture">
                     {value.icon}
                   </div>
-                  <h3 className="text-2xl font-medium tracking-tight">{value.title}</h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed font-medium opacity-80">{value.description}</p>
+                  <h3 className="font-serif text-2xl font-medium">{value.title}</h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed font-light opacity-80">{value.description}</p>
                 </div>
               ))}
             </div>
@@ -90,14 +91,14 @@ export default function QuemSomos() {
           <section className="glass-card rounded-[4rem] p-8 sm:p-12 md:p-24 relative overflow-hidden sda-reveal">
             <div className="relative z-10 grid md:grid-cols-2 gap-16 items-center">
               <div className="space-y-8">
-                <MapPin className="h-12 w-12 text-primary" />
-                <h2 className="text-3xl sm:text-4xl md:text-5xl font-medium tracking-tighter leading-[1.1]">Nosso <br /><span className="font-serif text-gradient-rose italic">espaço.</span></h2>
-                <p className="text-muted-foreground font-medium leading-relaxed text-lg">
+                <MapPin className="h-12 w-12 text-primary-ink" />
+                <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-light leading-[1.1]">Nosso <br /><span className="text-gradient-rose italic">espaço.</span></h2>
+                <p className="text-muted-foreground font-light leading-relaxed text-lg">
                   Em Belo Horizonte, cuidamos de cada detalhe para que sua visita seja tranquila, confortável e acolhedora — um ambiente reservado e uma equipe atenta para te acompanhar do início ao fim da sua jornada.
                 </p>
                 <ul className="space-y-4 pt-4">
                   {["Ambiente Reservado & Acolhedor", "Protocolos de Biossegurança", "Atendimento Próximo e Personalizado"].map((t, idx) => (
-                    <li key={idx} className="flex items-center gap-3 text-[10px] font-medium uppercase tracking-[0.2em] text-foreground/70">
+                    <li key={idx} className="flex items-center gap-3 text-xs font-medium uppercase tracking-[0.2em] text-foreground/70">
                       <div className="h-1 w-4 bg-primary rounded-full" />
                       {t}
                     </li>
@@ -112,12 +113,12 @@ export default function QuemSomos() {
 
           {/* CTA */}
           <section className="text-center pb-24 sda-reveal">
-            <h3 className="text-4xl font-medium tracking-tighter mb-6">Vamos escrever o seu próximo capítulo?</h3>
-            <p className="text-muted-foreground font-medium leading-relaxed max-w-xl mx-auto mb-10">
+            <h3 className="font-serif text-4xl font-medium mb-6">Vamos escrever o seu próximo capítulo?</h3>
+            <p className="text-muted-foreground font-light leading-relaxed max-w-xl mx-auto mb-10">
               Tem alguma dúvida sobre nossa equipe ou protocolos? Confira nossas{" "}
-              <Link href="/duvidas-frequentes" className="text-primary underline underline-offset-4">perguntas frequentes</Link> ou fale diretamente com a gente.
+              <Link href="/duvidas-frequentes" className="text-primary-ink underline underline-offset-4">perguntas frequentes</Link> ou fale diretamente com a gente.
             </p>
-            <Link href="/contato" className="inline-flex h-20 items-center justify-center gap-4 rounded-[2rem] bg-foreground text-background px-16 text-sm font-medium uppercase tracking-widest hover:bg-muted transition-all active:scale-95 shadow-2xl">
+            <Link href="/contato" className={buttonClass({ size: "lg", block: true })}>
               Agendar Minha Avaliação
               <ChevronRight className="h-5 w-5" />
             </Link>

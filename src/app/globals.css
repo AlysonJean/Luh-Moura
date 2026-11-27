@@ -6,6 +6,7 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-muted: var(--muted);
@@ -21,75 +22,108 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
 
-  /* Luh Moura Signature Typography & Spacing */
-  --font-sans: var(--font-montserrat), "Montserrat", system-ui, sans-serif;
+  /* Identidade v1.0: Cormorant Garamond nos títulos, Jost nos textos */
+  --font-sans: var(--font-jost), "Jost", "Helvetica Neue", Arial, sans-serif;
   --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
-  --font-size-hero: clamp(3rem, 10vw + 1rem, 9rem);
-  --font-size-section: clamp(2rem, 5vw + 1rem, 4.5rem);
-  --spacing-fluid: clamp(2rem, 8vw, 10rem);
+  /* Mobile-first: o valor mínimo do clamp é o do celular */
+  --font-size-hero: clamp(2.75rem, 9vw + 0.5rem, 7.5rem);
+  --font-size-section: clamp(2rem, 5vw + 0.75rem, 4.25rem);
+  --spacing-fluid: clamp(4rem, 8vw, 8rem);
 
-  /* Signature motion */
+  /* Movimento da marca */
   --animate-spin-slow: spin-slow 14s linear infinite;
   --animate-float: float 6s ease-in-out infinite;
   --animate-reveal: reveal 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* Gradiente rosé metálico como utilitário com variantes (ex.: dark:bg-metal) */
+@utility bg-metal {
+  background-image: var(--lm-rose-metalico-gradiente);
+}
+
 @layer base {
   :root {
-    /* Luh Moura Signature Palette — Rose Gold Heritage */
-    --background: #FDF8F6;       /* Ivory Silk */
-    --foreground: #3A2A2E;       /* Mauve Charcoal */
-    --primary: #D4A5B5;          /* Rose Gold */
-    --primary-foreground: #3A2A2E;
-    --secondary: #F7E7EC;        /* Blush Petal */
-    --muted: #9C7E88;            /* Dusty Rose Taupe */
-    --muted-foreground: #6E545C;
+    /* Paleta institucional — Kit de Identidade Visual Luh Moura v1.0 (03_Cores/LuhMoura_Cores.css) */
+    --lm-rose-profundo: #B86E78;
+    --lm-rose-metalico: #D998A3;
+    --lm-rose-medio: #E5B7BE;
+    --lm-blush: #F4DCDE;
+    --lm-porcelana: #FBF6F4;
+    --lm-nude: #E8D5CF;
+    --lm-taupe: #8C7377;
+    --lm-grafite: #1D1D1B;
+    --lm-vinho: #3B2328;
+    --lm-noir: #1E1719;
+    --lm-rose-metalico-gradiente: linear-gradient(115deg, #B86E78 0%, #D998A3 16%, #F4DCDE 34%, #FFFFFF 47%, #EFD4D9 57%, #D998A3 76%, #B86E78 100%);
+
+    /* Tema claro (padrão da marca) */
+    --background: var(--lm-porcelana);
+    --foreground: var(--lm-grafite);
+    --primary: var(--lm-rose-profundo);   /* preenchimentos, ícones, fios, bordas */
+    --primary-ink: #91505A;               /* texto rosé pequeno: 5,6:1 sobre Porcelana (o Rosé Profundo dá 3,5:1) */
+    --primary-foreground: #FFFFFF;        /* rótulo sobre o Rosé Profundo, como no manual */
+    --secondary: var(--lm-blush);
+    --muted: #735C60;                     /* texto de apoio: Taupe escurecido para passar no AA */
+    --muted-foreground: #735C60;
     --popover: #FFFFFF;
-    --popover-foreground: #3A2A2E;
+    --popover-foreground: var(--lm-grafite);
     --card: #FFFFFF;
-    --card-foreground: #3A2A2E;
-    --border: rgba(193, 122, 148, 0.18);
-    --input: #F7E7EC;
-    --ring: #D4A5B5;
+    --card-foreground: var(--lm-grafite);
+    --border: var(--lm-nude);
+    --input: #9F878B;
+    --ring: var(--lm-rose-profundo);
     --radius: 1.5rem;
 
-    /* Rose Gold gradient stops — monogram & wordmark */
-    --rose-deep: #A8536B;
-    --rose-mid: #D4A5B5;
-    --rose-light: #F7E7EC;
-    --rose-highlight: #FBEFF2;
+    /* Paradas do metálico usadas pelos utilitários abaixo */
+    --rose-deep: var(--lm-rose-profundo);
+    --rose-mid: var(--lm-rose-metalico);
+    --rose-light: var(--lm-blush);
+    --rose-highlight: #FFFFFF;
   }
 
   .dark {
-    --background: #20161A;       /* Wine Noir */
-    --foreground: #F7E7EC;
-    --primary: #D9AEBE;
-    --primary-foreground: #2A1D22;
-    --secondary: #34242A;
-    --muted: #B3919B;
-    --muted-foreground: #E3C2CC;
-    --popover: #2A1D22;
-    --popover-foreground: #F7E7EC;
-    --card: #2A1D22;
-    --card-foreground: #F7E7EC;
-    --border: rgba(217, 174, 190, 0.14);
-    --input: #34242A;
-    --ring: #D9AEBE;
+    /* Tema escuro: Noir Rosé e Vinho */
+    --background: var(--lm-noir);
+    --foreground: var(--lm-porcelana);
+    --primary: var(--lm-rose-metalico);
+    --primary-ink: var(--lm-rose-metalico);
+    --primary-foreground: var(--lm-noir);
+    --secondary: #4A2D33;
+    --muted: #C9B3B7;
+    --muted-foreground: #C9B3B7;
+    --popover: var(--lm-vinho);
+    --popover-foreground: var(--lm-porcelana);
+    --card: var(--lm-vinho);
+    --card-foreground: var(--lm-porcelana);
+    --border: #4A3036;
+    --input: var(--lm-taupe);
+    --ring: var(--lm-rose-metalico);
 
-    --rose-deep: #D9AEBE;
-    --rose-mid: #C2899A;
-    --rose-light: #3A2830;
-    --rose-highlight: #EAC9D4;
+    --rose-deep: var(--lm-rose-metalico);
+    --rose-mid: var(--lm-rose-profundo);
+    --rose-light: var(--lm-vinho);
+    --rose-highlight: #EFD4D9;
   }
 }
 
 @layer utilities {
+  /* Vidro: fundo do cartão a 72%. A primeira linha é o fallback para Android/Chrome antigos sem color-mix. */
   .glass {
-    @apply bg-white/60 backdrop-blur-xl border border-white/30 dark:bg-black/30 dark:border-white/10;
+    @apply backdrop-blur-xl border border-white/40 dark:border-white/10;
+    background-color: rgba(255, 255, 255, 0.72);
+    background-color: color-mix(in srgb, var(--card) 72%, transparent);
   }
 
   .glass-card {
-    @apply bg-white/60 backdrop-blur-xl border border-white/30 dark:bg-black/30 dark:border-white/10 shadow-[0_8px_32px_0_rgba(168,83,107,0.08)] dark:shadow-[0_8px_32px_0_rgba(0,0,0,0.5)];
+    @apply backdrop-blur-xl border border-white/40 dark:border-white/10 shadow-[0_8px_32px_0_rgba(184,110,120,0.10)] dark:shadow-[0_8px_32px_0_rgba(0,0,0,0.45)];
+    background-color: rgba(255, 255, 255, 0.72);
+    background-color: color-mix(in srgb, var(--card) 72%, transparent);
+  }
+
+  .dark .glass,
+  .dark .glass-card {
+    background-color: rgba(59, 35, 40, 0.72);
+    background-color: color-mix(in srgb, var(--card) 72%, transparent);
   }
 
   .bento-grid {
@@ -107,44 +141,43 @@
     animation: shimmer 2s infinite linear;
   }
 
-  /* Rose Gold gradient text — for wordmark & signature headings (kept dark enough to stay legible on light/dark bg) */
+  /* Destaque em título curto: grafite com reflexo rosé (manual: gradiente só em títulos curtos) */
   .text-gradient-rose {
-    background-image: linear-gradient(115deg, var(--foreground) 10%, var(--rose-deep) 50%, var(--foreground) 90%);
+    background-image: linear-gradient(115deg, var(--foreground) 10%, var(--primary-ink) 50%, var(--foreground) 90%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
+  /* O rosé metálico do kit */
   .bg-gradient-rose {
-    background-image: linear-gradient(135deg, var(--rose-deep) 0%, var(--rose-mid) 55%, var(--rose-highlight) 100%);
+    background-image: var(--lm-rose-metalico-gradiente);
   }
 
-  /* Soft rose-gold glow beneath the logo mark & wordmark */
-  .logo-shadow {
-    filter: drop-shadow(0 6px 18px color-mix(in srgb, var(--rose-deep) 40%, transparent));
-  }
-
-  /* Soft mesh gradient background — premium ambient glow */
+  /* Brilho ambiente suave nas aberturas */
   .mesh-bg {
     background-image:
-      radial-gradient(at 15% 15%, color-mix(in srgb, var(--primary) 30%, transparent) 0px, transparent 55%),
-      radial-gradient(at 85% 5%, color-mix(in srgb, var(--rose-highlight) 60%, transparent) 0px, transparent 50%),
-      radial-gradient(at 0% 85%, color-mix(in srgb, var(--rose-deep) 14%, transparent) 0px, transparent 50%),
+      radial-gradient(at 15% 15%, color-mix(in srgb, var(--primary) 18%, transparent) 0px, transparent 55%),
+      radial-gradient(at 85% 5%, color-mix(in srgb, var(--rose-light) 70%, transparent) 0px, transparent 50%),
+      radial-gradient(at 0% 85%, color-mix(in srgb, var(--rose-deep) 10%, transparent) 0px, transparent 50%),
       radial-gradient(at 90% 95%, color-mix(in srgb, var(--secondary) 70%, transparent) 0px, transparent 55%);
   }
 
-  /* Subtle grain texture for premium depth */
+  /* Textura de pontos discreta */
   .bg-texture {
-    background-image: radial-gradient(color-mix(in srgb, var(--foreground) 7%, transparent) 1px, transparent 1px);
+    background-image: radial-gradient(color-mix(in srgb, var(--foreground) 6%, transparent) 1px, transparent 1px);
     background-size: 16px 16px;
   }
 
-  /* Signature scroll/entrance reveal */
+  /* Sobretítulo da marca: Jost em caixa-alta espaçada */
+  .eyebrow {
+    @apply font-sans text-xs font-medium uppercase tracking-[0.32em] text-primary-ink;
+  }
+
   .sda-reveal {
     animation: var(--animate-reveal);
   }
 
-  /* Gentle floating accent */
   .sda-float {
     animation: var(--animate-float);
   }
@@ -187,14 +220,23 @@
 
 @layer base {
   * { @apply border-border outline-ring/50; }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
   body {
-    @apply bg-background text-foreground antialiased selection:bg-primary/30 selection:text-foreground;
+    @apply bg-background text-foreground antialiased selection:bg-primary/25 selection:text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;
-    cursor: default;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 }
 
-/* 2026 Immersive Transitions */
+/* Transição de tema */
 ::view-transition-group(root) {
   animation-duration: 0.8s;
   animation-timing-function: cubic-bezier(0.85, 0, 0.15, 1);

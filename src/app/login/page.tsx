@@ -5,8 +5,9 @@ import { signIn } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import { Loader2 } from 'lucide-react';
-import { LogoMark } from '@/components/logo';
+import { Logo } from '@/components/logo';
 import { ACCESS_LINK_TTL_HOURS, clinicWhatsappUrl } from '@/lib/clinic';
+import { buttonClass } from "@/lib/ui";
 
 const REQUEST_ACCESS_URL = clinicWhatsappUrl('Olá! Gostaria de receber meu link de acesso ao portal.');
 
@@ -37,19 +38,19 @@ function AutoLogin({ token }: { token: string }) {
   if (error) {
     return (
       <div className="text-center space-y-4">
-        <p className="text-sm font-bold text-red-500">{error}</p>
+        <p className="text-sm font-medium text-[#A3343C] dark:text-[#F2A7AB]">{error}</p>
         <a
           href={REQUEST_ACCESS_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex w-full items-center justify-center gap-3 rounded-2xl bg-[#25D366] py-4 px-4 text-xs font-medium uppercase tracking-[0.3em] text-white transition-all active:scale-[0.98]"
+          className={buttonClass({ size: "lg", className: "w-full" })}
         >
           Pedir novo link
         </a>
         <button
           type="button"
           onClick={() => router.replace('/login')}
-          className="text-xs font-medium uppercase tracking-widest text-primary underline"
+          className="text-xs font-medium uppercase tracking-widest text-primary-ink underline"
         >
           Voltar ao login
         </button>
@@ -59,8 +60,8 @@ function AutoLogin({ token }: { token: string }) {
 
   return (
     <div className="flex flex-col items-center gap-4 py-8">
-      <Loader2 className="h-8 w-8 text-primary animate-spin" />
-      <p className="text-sm font-bold text-muted">Entrando...</p>
+      <Loader2 className="h-8 w-8 text-primary-ink animate-spin" />
+      <p className="text-sm font-medium text-muted">Entrando...</p>
     </div>
   );
 }
@@ -69,11 +70,11 @@ function PatientLogin() {
   return (
     <div className="space-y-8">
       <div className="text-center space-y-2">
-        <div className="relative h-16 w-16 rounded-full overflow-hidden mx-auto mb-2 ring-4 ring-white shadow-lg shadow-primary/10">
+        <div className="relative h-16 w-16 rounded-full overflow-hidden mx-auto mb-2 ring-4 ring-card shadow-lg shadow-primary/10">
           <Image src="/images/dra-login.webp" alt="Dra. Luh Moura" fill sizes="64px" className="object-cover object-top" />
         </div>
-        <h2 className="text-xl font-medium tracking-tight">Bem-vinda</h2>
-        <p className="text-xs text-muted font-medium leading-relaxed">
+        <h2 className="font-serif text-xl font-light">Bem-vinda</h2>
+        <p className="text-xs text-muted font-light leading-relaxed">
           Seu acesso ao portal chega pelo WhatsApp, enviado pela clínica. Abra a mensagem e toque no link para entrar.
         </p>
       </div>
@@ -82,12 +83,12 @@ function PatientLogin() {
         href={REQUEST_ACCESS_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex w-full items-center justify-center gap-3 rounded-2xl bg-[#25D366] py-5 px-4 text-xs font-medium uppercase tracking-[0.3em] text-white shadow-2xl shadow-[#25D366]/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
+        className={buttonClass({ size: "lg", className: "w-full" })}
       >
         Pedir meu link pelo WhatsApp
       </a>
 
-      <p className="text-center text-[10px] text-muted font-medium leading-relaxed">
+      <p className="text-center text-xs text-muted font-light leading-relaxed">
         Por segurança, cada link vale por {ACCESS_LINK_TTL_HOURS} horas e funciona uma única vez.
       </p>
     </div>
@@ -124,7 +125,7 @@ function StaffLogin() {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="text-center space-y-2">
-        <h2 className="text-xl font-medium tracking-tight">Acesso da Equipe</h2>
+        <h2 className="font-serif text-xl font-light">Acesso da Equipe</h2>
         <p className="text-xs text-muted font-medium">Entre com seu e-mail e senha cadastrados.</p>
       </div>
 
@@ -133,7 +134,7 @@ function StaffLogin() {
         placeholder="seu@email.com"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
-        className="block w-full rounded-2xl border border-primary/20 bg-white/50 px-4 py-4 text-sm text-center font-bold focus:border-primary focus:ring-8 focus:ring-primary/10 outline-none transition-all"
+        className="block w-full rounded-2xl border border-primary/20 bg-card/50 px-4 py-4 text-base sm:text-sm text-center font-medium focus:border-primary focus:ring-8 focus:ring-primary/10 outline-none transition-all"
         required
       />
 
@@ -142,16 +143,16 @@ function StaffLogin() {
         placeholder="Senha"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
-        className="block w-full rounded-2xl border border-primary/20 bg-white/50 px-4 py-4 text-sm text-center font-bold focus:border-primary focus:ring-8 focus:ring-primary/10 outline-none transition-all"
+        className="block w-full rounded-2xl border border-primary/20 bg-card/50 px-4 py-4 text-base sm:text-sm text-center font-medium focus:border-primary focus:ring-8 focus:ring-primary/10 outline-none transition-all"
         required
       />
 
-      {error && <p className="text-center text-xs font-bold text-red-500">{error}</p>}
+      {error && <p className="text-center text-xs font-medium text-[#A3343C] dark:text-[#F2A7AB]">{error}</p>}
 
       <button
         type="submit"
         disabled={loading}
-        className="w-full rounded-2xl bg-foreground py-5 px-4 text-xs font-medium uppercase tracking-[0.3em] text-background shadow-2xl transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60"
+        className={buttonClass({ size: "lg", className: "w-full" })}
       >
         {loading ? 'Entrando...' : 'Entrar'}
       </button>
@@ -180,15 +181,9 @@ function LoginContent() {
         </filter>
       </svg>
 
-      <div className="w-full max-w-md space-y-10 rounded-[2.5rem] glass-card p-10 shadow-2xl border-primary/10 animate-in fade-in zoom-in-95 duration-700">
+      <div className="w-full max-w-md space-y-8 rounded-[1.75rem] sm:rounded-[2.5rem] glass-card p-6 sm:p-10 shadow-2xl border-primary/10 animate-in fade-in zoom-in-95 duration-700">
         <div className="flex flex-col items-center text-center space-y-4">
-          <LogoMark className="h-16 w-16 sda-float" />
-          <div className="flex flex-col items-center gap-2">
-            <span className="relative inline-block h-9 aspect-[1400/242]">
-              <Image src="/brand/logo-wordmark.png" alt="Luh Moura" fill sizes="240px" className="object-contain logo-shadow" priority />
-            </span>
-            <p className="text-[10px] text-muted-foreground uppercase tracking-[0.4em] font-medium">Estética Avançada</p>
-          </div>
+          <Logo variant="vertical" className="h-[120px]" priority />
         </div>
 
         {token ? (
@@ -199,8 +194,8 @@ function LoginContent() {
               <button
                 type="button"
                 onClick={() => setTab('patient')}
-                className={`flex-1 rounded-xl py-2 text-[10px] font-medium uppercase tracking-widest transition-all ${
-                  tab === 'patient' ? 'bg-white shadow-sm text-primary' : 'text-muted'
+                className={`flex-1 min-h-11 rounded-xl py-2 text-xs font-medium uppercase tracking-widest transition-all ${
+                  tab === 'patient' ? 'bg-card shadow-sm text-primary-ink' : 'text-muted'
                 }`}
               >
                 Paciente
@@ -208,8 +203,8 @@ function LoginContent() {
               <button
                 type="button"
                 onClick={() => setTab('staff')}
-                className={`flex-1 rounded-xl py-2 text-[10px] font-medium uppercase tracking-widest transition-all ${
-                  tab === 'staff' ? 'bg-white shadow-sm text-primary' : 'text-muted'
+                className={`flex-1 min-h-11 rounded-xl py-2 text-xs font-medium uppercase tracking-widest transition-all ${
+                  tab === 'staff' ? 'bg-card shadow-sm text-primary-ink' : 'text-muted'
                 }`}
               >
                 Equipe
@@ -221,7 +216,7 @@ function LoginContent() {
         )}
 
         <div className="pt-4 text-center border-t border-primary/5">
-          <p className="text-[9px] text-muted opacity-60 uppercase tracking-[0.3em] font-medium">
+          <p className="text-xs text-muted uppercase tracking-[0.3em] font-medium">
             Privacidade Garantida & LGPD Compliant
           </p>
         </div>

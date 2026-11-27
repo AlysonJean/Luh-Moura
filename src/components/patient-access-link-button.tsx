@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { KeyRound, Loader2, MessageCircle } from "lucide-react";
+import { buttonClass } from "@/lib/ui";
 
 interface PatientAccessLinkButtonProps {
   patientId: string;
@@ -31,7 +32,7 @@ export function PatientAccessLinkButton({ patientId, patientName }: PatientAcces
   return (
     <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="space-y-1">
-        <p className="text-sm font-bold">Acesso ao portal</p>
+        <p className="text-sm font-medium">Acesso ao portal</p>
         <p className="text-xs text-muted-foreground">
           {state === "ready" && link
             ? `Link pronto para ${firstName}, válido até ${timeFormatter.format(new Date(link.expiresAt))}. Envie pelo WhatsApp da clínica.`
@@ -46,7 +47,7 @@ export function PatientAccessLinkButton({ patientId, patientName }: PatientAcces
           href={link.whatsappLink}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-3 text-xs font-bold uppercase tracking-widest text-white transition-all active:scale-95"
+          className={buttonClass({ size: "sm", className: "shrink-0" })}
         >
           <MessageCircle className="h-4 w-4" />
           Enviar no WhatsApp
@@ -56,7 +57,7 @@ export function PatientAccessLinkButton({ patientId, patientName }: PatientAcces
           type="button"
           onClick={generate}
           disabled={state === "loading"}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-xs font-bold uppercase tracking-widest text-primary-foreground transition-all active:scale-95 disabled:opacity-60"
+          className={buttonClass({ size: "sm", className: "shrink-0" })}
         >
           {state === "loading" ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />}
           {state === "loading" ? "Gerando..." : "Gerar link de acesso"}

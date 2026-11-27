@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
-import { LogoMark } from "@/components/logo";
+import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { buttonClass } from "@/lib/ui";
 
 const NAV_LINKS = [
   { href: "/quem-somos", label: "Quem Somos" },
@@ -21,36 +21,29 @@ type SiteNavProps = {
   restrictedLabel: string;
 };
 
+/** Cabeçalho da home. Mobile-first: monograma + menu recolhido; links na barra só a partir de xl. */
 export function SiteNav({ restrictedHref, restrictedLabel }: SiteNavProps) {
   const [open, setOpen] = useState(false);
 
   return (
-    <nav className="fixed top-4 sm:top-6 left-1/2 -translate-x-1/2 z-50 w-[min(94%,1200px)] sm:w-[min(90%,1200px)]">
-      <div className="glass-card px-4 sm:px-8 py-3 sm:py-5 rounded-[1.5rem] sm:rounded-[2rem] flex items-center justify-between border-primary/10 bg-white/70">
-        <Link href="/" className="flex items-center gap-3" onClick={() => setOpen(false)}>
-          <LogoMark className="h-9 w-9 md:h-11 md:w-11 transition-transform hover:rotate-6 shrink-0" />
-          <div className="hidden md:flex flex-col items-start gap-1.5">
-            <span className="relative inline-block aspect-[1400/242] h-6">
-              <Image src="/brand/logo-wordmark.png" alt="Luh Moura" fill sizes="240px" className="object-contain object-left logo-shadow" priority />
-            </span>
-            <span className="text-[9px] font-medium uppercase tracking-[0.35em] text-foreground/70">Estética Avançada</span>
-          </div>
+    <nav aria-label="Principal" className="fixed top-3 sm:top-5 left-1/2 -translate-x-1/2 z-50 w-[min(94%,1280px)]">
+      <div className="glass-card flex items-center justify-between gap-3 rounded-full py-2 pl-4 pr-2 sm:pl-6">
+        <Link href="/" aria-label="Luh Moura, página inicial" className="flex items-center rounded-lg" onClick={() => setOpen(false)}>
+          <Logo variant="monograma" className="h-10 sm:hidden" priority />
+          <Logo variant="horizontal" className="hidden h-[50px] sm:inline-block" priority />
         </Link>
 
-        <div className="hidden md:flex items-center gap-10 text-[10px] font-medium uppercase tracking-[0.2em] opacity-80">
+        <div className="hidden xl:flex items-center gap-6 text-xs font-medium uppercase tracking-[0.14em] text-muted">
           {NAV_LINKS.map((link) => (
-            <Link key={link.href} href={link.href} className="hover:text-primary transition-colors py-2">
+            <Link key={link.href} href={link.href} className="whitespace-nowrap py-3 transition-colors hover:text-foreground">
               {link.label}
             </Link>
           ))}
         </div>
 
         <div className="flex items-center gap-2">
-          <ThemeToggle size="sm" />
-          <Link
-            href={restrictedHref}
-            className="hidden md:inline-flex px-6 py-2.5 rounded-xl bg-foreground text-background font-bold text-[10px] uppercase tracking-widest transition-all hover:bg-muted active:scale-95 shadow-lg shadow-foreground/10"
-          >
+          <ThemeToggle />
+          <Link href={restrictedHref} className={buttonClass({ size: "sm", className: "hidden sm:inline-flex" })}>
             {restrictedLabel}
           </Link>
           <button
@@ -58,7 +51,8 @@ export function SiteNav({ restrictedHref, restrictedLabel }: SiteNavProps) {
             onClick={() => setOpen((v) => !v)}
             aria-label={open ? "Fechar menu" : "Abrir menu"}
             aria-expanded={open}
-            className="md:hidden h-10 w-10 flex items-center justify-center rounded-xl bg-foreground/5 text-foreground hover:bg-foreground/10 transition-colors"
+            aria-controls="menu-principal"
+            className="xl:hidden h-11 w-11 shrink-0 flex items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-secondary"
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -66,13 +60,16 @@ export function SiteNav({ restrictedHref, restrictedLabel }: SiteNavProps) {
       </div>
 
       {open && (
-        <div className="md:hidden mt-3 glass-card rounded-[1.5rem] border-primary/10 bg-white/90 p-4 flex flex-col gap-1 text-[11px] font-medium uppercase tracking-[0.2em]">
+        <div
+          id="menu-principal"
+          className="xl:hidden mt-2 glass-card rounded-3xl p-3 flex flex-col text-sm font-medium uppercase tracking-[0.16em] animate-in fade-in slide-in-from-top-2 duration-300"
+        >
           {NAV_LINKS.map((link) => (
             <Link
               key={link.href}
               href={link.href}
               onClick={() => setOpen(false)}
-              className="px-4 py-3 rounded-xl hover:bg-foreground/5 hover:text-primary transition-colors"
+              className="flex min-h-12 items-center rounded-2xl px-4 transition-colors hover:bg-secondary hover:text-primary-ink"
             >
               {link.label}
             </Link>
@@ -80,7 +77,7 @@ export function SiteNav({ restrictedHref, restrictedLabel }: SiteNavProps) {
           <Link
             href={restrictedHref}
             onClick={() => setOpen(false)}
-            className="mt-2 px-4 py-3 rounded-xl bg-foreground text-background text-center font-bold tracking-widest hover:bg-muted transition-colors"
+            className={buttonClass({ className: "mt-2 w-full" })}
           >
             {restrictedLabel}
           </Link>

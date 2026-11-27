@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { HelpCircle, MessageSquare, ChevronDown, Sparkles, Calendar, Wallet, Lock } from "lucide-react";
 import { MarketingNav } from "@/components/marketing-nav";
 import { NoiseFilter } from "@/components/noise-filter";
+import { buttonClass } from "@/lib/ui";
 
 export const metadata: Metadata = {
   title: "Dúvidas Frequentes | Luh Moura Estética Avançada",
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 const faqGroups = [
   {
     title: "Procedimentos & Cuidados",
-    icon: <Sparkles className="h-5 w-5 text-primary" />,
+    icon: <Sparkles className="h-5 w-5 text-primary-ink" />,
     items: [
       {
         q: "O que é harmonização facial?",
@@ -38,7 +39,7 @@ const faqGroups = [
   },
   {
     title: "Agendamento & Portal",
-    icon: <Calendar className="h-5 w-5 text-primary" />,
+    icon: <Calendar className="h-5 w-5 text-primary-ink" />,
     items: [
       {
         q: "Como faço para agendar uma avaliação?",
@@ -60,7 +61,7 @@ const faqGroups = [
   },
   {
     title: "Pagamentos",
-    icon: <Wallet className="h-5 w-5 text-primary" />,
+    icon: <Wallet className="h-5 w-5 text-primary-ink" />,
     items: [
       {
         q: "Quais formas de pagamento são aceitas?",
@@ -74,7 +75,7 @@ const faqGroups = [
   },
   {
     title: "Privacidade & LGPD",
-    icon: <Lock className="h-5 w-5 text-primary" />,
+    icon: <Lock className="h-5 w-5 text-primary-ink" />,
     items: [
       {
         q: "Meus dados estão protegidos?",
@@ -113,15 +114,15 @@ export default function DuvidasFrequentes() {
         <div className="max-w-4xl mx-auto space-y-24">
 
           <header className="max-w-2xl mx-auto text-center space-y-8 sda-reveal">
-            <div className="inline-flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.4em] text-primary">
+            <div className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.4em] text-primary-ink">
               <HelpCircle className="h-4 w-4" />
               Central de Ajuda
             </div>
-            <h1 className="text-[var(--font-size-section)] font-medium leading-none tracking-tighter text-foreground">
+            <h1 className="font-serif text-[length:var(--font-size-section)] font-light leading-[1.05] text-foreground">
               Dúvidas <br />
-              <span className="font-serif text-gradient-rose italic font-medium">Frequentes.</span>
+              <span className="text-gradient-rose italic">Frequentes.</span>
             </h1>
-            <p className="text-xl text-muted-foreground font-medium leading-relaxed">
+            <p className="text-lg sm:text-xl text-muted-foreground font-light leading-relaxed">
               Reunimos as perguntas mais comuns sobre procedimentos, agendamento, pagamentos e privacidade. Não encontrou o que procurava? Fale com a gente.
             </p>
           </header>
@@ -129,10 +130,10 @@ export default function DuvidasFrequentes() {
           {faqGroups.map((group, i) => (
             <section key={i} className="space-y-8 sda-reveal">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-xl bg-white flex items-center justify-center shadow-lg shadow-primary/5 bg-texture">
+                <div className="h-10 w-10 rounded-xl bg-card flex items-center justify-center shadow-lg shadow-primary/5 bg-texture">
                   {group.icon}
                 </div>
-                <h2 className="text-2xl font-medium tracking-tight">{group.title}</h2>
+                <h2 className="font-serif text-2xl font-light">{group.title}</h2>
               </div>
 
               <div className="space-y-4">
@@ -140,9 +141,9 @@ export default function DuvidasFrequentes() {
                   <details key={j} className="group glass-card rounded-[2rem] border-primary/5 open:border-primary/20 transition-colors">
                     <summary className="flex items-center justify-between gap-6 cursor-pointer list-none px-8 py-6 text-sm md:text-base font-medium tracking-tight">
                       {item.q}
-                      <ChevronDown className="h-5 w-5 text-primary shrink-0 transition-transform group-open:rotate-180" />
+                      <ChevronDown className="h-5 w-5 text-primary-ink shrink-0 transition-transform group-open:rotate-180" />
                     </summary>
-                    <p className="px-8 pb-8 text-sm text-muted-foreground font-medium leading-relaxed opacity-80">
+                    <p className="px-8 pb-8 text-sm text-muted-foreground font-light leading-relaxed opacity-80">
                       {item.a}
                     </p>
                   </details>
@@ -153,13 +154,13 @@ export default function DuvidasFrequentes() {
 
           {/* CTA */}
           <section className="glass-card rounded-[4rem] p-8 sm:p-12 md:p-20 text-center space-y-8 sda-reveal">
-            <h3 className="text-4xl font-medium tracking-tighter">Ainda com dúvidas?</h3>
-            <p className="text-muted-foreground font-medium leading-relaxed max-w-md mx-auto">Nossa equipe de concierge está pronta para te ajudar diretamente pelo WhatsApp.</p>
+            <h3 className="font-serif text-4xl font-medium">Ainda com dúvidas?</h3>
+            <p className="text-muted-foreground font-light leading-relaxed max-w-md mx-auto">Nossa equipe de concierge está pronta para te ajudar diretamente pelo WhatsApp.</p>
             <a
               href="https://wa.me/5531985537919"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-20 items-center justify-center gap-4 rounded-[2rem] bg-[#25D366] px-16 text-sm font-medium uppercase tracking-widest text-white hover:scale-[1.02] transition-all active:scale-[0.98] shadow-2xl shadow-[#25D366]/20"
+              className={buttonClass({ size: "lg", block: true })}
             >
               <MessageSquare className="h-5 w-5" />
               Falar no WhatsApp

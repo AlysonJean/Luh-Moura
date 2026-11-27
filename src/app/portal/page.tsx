@@ -47,13 +47,13 @@ export default async function PatientPortal() {
   return (
     <div className="min-h-screen bg-background mesh-bg text-foreground font-sans pb-32">
       {/* Signature Patient Header */}
-      <header className="flex h-20 items-center justify-between px-6 bg-white/50 dark:bg-black/30 backdrop-blur-xl sticky top-0 z-50 border-b border-primary/5">
+      <header className="flex h-20 items-center justify-between px-6 bg-card/50 backdrop-blur-xl sticky top-0 z-50 border-b border-primary/5">
         <div className="flex items-center gap-4">
            <Link href="/" className="h-10 w-10 flex items-center justify-center rounded-xl bg-primary/10 hover:bg-primary/20 transition-colors">
-              <Home className="h-5 w-5 text-primary" />
+              <Home className="h-5 w-5 text-primary-ink" />
            </Link>
            <div className="flex items-center gap-2">
-              <LogoMark className="h-8 w-8" />
+              <LogoMark className="h-9" />
               <span className="text-xs font-medium uppercase tracking-widest text-muted uppercase">Portal VIP</span>
            </div>
         </div>
@@ -76,7 +76,7 @@ export default async function PatientPortal() {
            <div className="relative">
               <div className="h-32 w-32 rounded-full bg-secondary/40 flex items-center justify-center border-4 border-background shadow-xl overflow-hidden">
                  {/* Monogram in Avatar */}
-                 <div className="font-serif text-gradient-rose font-medium text-4xl italic tracking-tighter">LM</div>
+                 <div className="text-gradient-rose text-4xl italic tracking-tighter">LM</div>
               </div>
               <div className="absolute bottom-1 right-1 h-8 w-8 rounded-full bg-primary border-4 border-background flex items-center justify-center shadow-lg">
                  <Camera className="h-3 w-3 text-white" />
@@ -84,15 +84,15 @@ export default async function PatientPortal() {
            </div>
 
            <div className="space-y-1">
-              <h2 className="font-serif italic text-[var(--font-size-section)] font-medium tracking-tight text-foreground">Bem-vinda, {firstName}.</h2>
-              <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-primary">Estética Avançada</p>
+              <h2 className="font-serif italic text-[length:var(--font-size-section)] font-medium tracking-tight text-foreground">Bem-vinda, {firstName}.</h2>
+              <p className="text-xs font-medium uppercase tracking-[0.2em] text-primary-ink">Estética Avançada</p>
            </div>
         </section>
 
         {/* Treatments Section - Real Data */}
         {session.user.role === 'PATIENT' && (
           <section className="space-y-3 sda-reveal">
-            <h3 className="text-[10px] font-medium uppercase tracking-[0.3em] text-muted px-2">Meus Tratamentos</h3>
+            <h3 className="text-xs font-medium uppercase tracking-[0.3em] text-muted px-2">Meus Tratamentos</h3>
             {treatments.length === 0 ? (
               <p className="p-5 rounded-3xl glass-card border border-primary/5 shadow-sm text-xs font-medium text-muted-foreground">
                 Nenhum tratamento registrado até o momento.
@@ -102,7 +102,7 @@ export default async function PatientPortal() {
                 <div key={treatment.id} className="flex items-center justify-between p-5 rounded-3xl glass-card border border-primary/5 shadow-sm">
                   <div>
                     <p className="text-sm font-medium text-foreground/80">{treatment.name}</p>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-muted">
+                    <p className="text-xs font-medium uppercase tracking-widest text-muted">
                       {treatment.completedSessions}/{treatment.totalSessions} sessões • {PAYMENT_STATUS_LABELS[treatment.paymentStatus] ?? treatment.paymentStatus}
                     </p>
                   </div>
@@ -126,7 +126,7 @@ export default async function PatientPortal() {
                  </div>
                  <span className="text-sm font-medium text-foreground/80">Profile</span>
               </div>
-              <ChevronRight className="h-4 w-4 text-primary opacity-40 group-hover:translate-x-1 transition-transform" />
+              <ChevronRight className="h-4 w-4 text-primary-ink opacity-40 group-hover:translate-x-1 transition-transform" />
            </div>
 
            <div className="group flex items-center justify-between p-5 rounded-3xl glass-card border border-primary/5 shadow-sm hover:shadow-md transition-all cursor-pointer">
@@ -136,7 +136,7 @@ export default async function PatientPortal() {
                  </div>
                  <span className="text-sm font-medium text-foreground/80">Contratos</span>
               </div>
-              <ChevronRight className="h-4 w-4 text-primary opacity-40 group-hover:translate-x-1 transition-transform" />
+              <ChevronRight className="h-4 w-4 text-primary-ink opacity-40 group-hover:translate-x-1 transition-transform" />
            </div>
 
            <a
@@ -151,17 +151,17 @@ export default async function PatientPortal() {
                  </div>
                  <span className="text-sm font-medium text-foreground/80">Mensagens</span>
               </div>
-              <ChevronRight className="h-4 w-4 text-primary opacity-40 group-hover:translate-x-1 transition-transform" />
+              <ChevronRight className="h-4 w-4 text-primary-ink opacity-40 group-hover:translate-x-1 transition-transform" />
            </a>
         </section>
 
         {/* Evolution Teaser - Platinum Luxury */}
-        <section className="relative overflow-hidden rounded-[2.5rem] bg-foreground p-8 text-background shadow-2xl shadow-foreground/20 active:scale-[0.98] transition-all cursor-pointer group sda-reveal">
+        <section className="relative overflow-hidden rounded-[1.75rem] sm:rounded-[2.5rem] bg-[var(--lm-vinho)] p-7 sm:p-8 text-[var(--lm-porcelana)] border border-white/10 shadow-2xl shadow-black/20 active:scale-[0.98] transition-all cursor-pointer group sda-reveal">
           <div className="relative z-10 space-y-3">
-            <h2 className="text-2xl font-medium tracking-tighter italic">Ver Evolução</h2>
-            <p className="opacity-60 text-xs font-medium max-w-[180px]">Compare seus resultados em alta definição.</p>
+            <h2 className="font-serif text-2xl font-light italic">Ver Evolução</h2>
+            <p className="text-[var(--lm-porcelana)]/80 text-sm font-light max-w-[200px]">Compare seus resultados em alta definição.</p>
             <div className="pt-2">
-               <span className="inline-flex items-center gap-2 rounded-full bg-primary/20 px-4 py-2 text-[10px] font-medium uppercase tracking-widest text-primary backdrop-blur-md">
+               <span className="inline-flex items-center gap-2 rounded-full bg-metal px-4 py-2 text-xs font-medium uppercase tracking-widest text-[var(--lm-noir)]">
                  Acessar Galeria
                </span>
             </div>
@@ -175,12 +175,12 @@ export default async function PatientPortal() {
 
       {/* Brand Navigation Bar - Signature Mockup */}
       <nav className="fixed bottom-6 left-1/2 -translate-x-1/2 w-[min(90%,400px)] z-50">
-         <div className="bg-white/90 dark:bg-black/40 backdrop-blur-2xl rounded-[2.5rem] p-3 flex justify-evenly items-center shadow-2xl border border-primary/10">
+         <div className="bg-card/90 backdrop-blur-2xl rounded-[2.5rem] p-3 flex justify-evenly items-center shadow-2xl border border-primary/10">
             <button
               type="button"
               title="Dashboard"
               aria-label="Ir para Dashboard"
-              className="p-4 rounded-full bg-primary/10 text-primary"
+              className="p-4 rounded-full bg-primary/10 text-primary-ink"
             >
                <Home className="h-6 w-6" />
             </button>

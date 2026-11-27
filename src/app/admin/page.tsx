@@ -2,7 +2,7 @@ import React from 'react';
 import { Package, AlertTriangle, CheckCircle2, TrendingUp, Users, Calendar, Plus } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { LogoutButton } from '@/components/logout-button';
-import { Logo, LogoMark } from '@/components/logo';
+import { Logo } from '@/components/logo';
 import { db } from '@/lib/db';
 
 import type { Metadata } from "next";
@@ -80,10 +80,9 @@ export default async function AdminDashboard() {
     <div className="min-h-screen bg-background text-foreground font-sans">
       {/* Header Mobile-First */}
       <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b border-border/50 bg-background/80 px-4 backdrop-blur-md sm:px-8">
-        <Logo markClassName="h-9 w-9" wordmarkClassName="h-5" tagline={false} />
+        <Logo className="h-[50px]" priority />
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <LogoMark className="h-10 w-10" />
           <LogoutButton variant="icon" />
         </div>
       </header>
@@ -93,19 +92,19 @@ export default async function AdminDashboard() {
         <section className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <button type="button" className="flex flex-col items-center justify-center gap-2 rounded-2xl bg-primary p-6 text-primary-foreground shadow-lg shadow-primary/20 active:scale-95 transition-all">
             <Plus className="h-6 w-6" />
-            <span className="text-sm font-bold">Novo Paciente</span>
+            <span className="text-sm font-medium">Novo Paciente</span>
           </button>
           <button type="button" className="flex flex-col items-center justify-center gap-2 rounded-2xl bg-card border border-border p-6 shadow-sm active:scale-95 transition-all">
-            <Calendar className="h-6 w-6 text-primary" />
-            <span className="text-sm font-bold">Agenda</span>
+            <Calendar className="h-6 w-6 text-primary-ink" />
+            <span className="text-sm font-medium">Agenda</span>
           </button>
           <button type="button" className="flex flex-col items-center justify-center gap-2 rounded-2xl bg-card border border-border p-6 shadow-sm active:scale-95 transition-all">
-            <Package className="h-6 w-6 text-primary" />
-            <span className="text-sm font-bold">Estoque</span>
+            <Package className="h-6 w-6 text-primary-ink" />
+            <span className="text-sm font-medium">Estoque</span>
           </button>
           <button type="button" className="flex flex-col items-center justify-center gap-2 rounded-2xl bg-card border border-border p-6 shadow-sm active:scale-95 transition-all">
-            <TrendingUp className="h-6 w-6 text-primary" />
-            <span className="text-sm font-bold">Financeiro</span>
+            <TrendingUp className="h-6 w-6 text-primary-ink" />
+            <span className="text-sm font-medium">Financeiro</span>
           </button>
         </section>
 
@@ -118,7 +117,7 @@ export default async function AdminDashboard() {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">{stat.label}</p>
-                <p className="text-2xl font-bold">{stat.value}</p>
+                <p className="text-2xl font-medium">{stat.value}</p>
               </div>
             </div>
           ))}
@@ -127,11 +126,11 @@ export default async function AdminDashboard() {
         {/* Stock Semaphore - THE CORE FEATURE */}
         <section className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold flex items-center gap-2">
-              <Package className="h-5 w-5 text-primary" />
+            <h2 className="text-lg font-medium flex items-center gap-2">
+              <Package className="h-5 w-5 text-primary-ink" />
               Monitoramento de Estoque
             </h2>
-            <span className="text-xs font-bold px-2 py-1 bg-secondary rounded-full text-muted-foreground">SISTEMA SEMÁFORO</span>
+            <span className="text-xs font-medium px-2 py-1 bg-secondary rounded-full text-muted-foreground">SISTEMA SEMÁFORO</span>
           </div>
 
           {inventoryStatus.length === 0 ? (
@@ -150,7 +149,7 @@ export default async function AdminDashboard() {
                   }`} />
 
                   <div className="pl-2">
-                    <h3 className="font-bold">{item.name}</h3>
+                    <h3 className="font-medium">{item.name}</h3>
                     {item.brand && (
                       <p className="text-xs text-muted-foreground uppercase tracking-wider">{item.brand}</p>
                     )}
@@ -165,7 +164,7 @@ export default async function AdminDashboard() {
                       }`}>
                         {item.stock}
                       </p>
-                      <p className="text-[10px] font-bold text-muted-foreground uppercase">unidades</p>
+                      <p className="text-xs font-medium text-muted-foreground uppercase">unidades</p>
                     </div>
 
                     {item.status === 'critical' && <AlertTriangle className="h-5 w-5 text-red-500 animate-pulse" />}
@@ -180,7 +179,7 @@ export default async function AdminDashboard() {
 
       {/* Bottom Navigation for Mobile (One-Handed) */}
       <nav className="fixed bottom-0 left-0 z-20 w-full bg-background/90 backdrop-blur-lg border-t border-border flex justify-around p-4 sm:hidden">
-         <Plus className="h-7 w-7 text-primary" />
+         <Plus className="h-7 w-7 text-primary-ink" />
          <Calendar className="h-7 w-7 text-muted-foreground" />
          <Users className="h-7 w-7 text-muted-foreground" />
          <Package className="h-7 w-7 text-muted-foreground" />

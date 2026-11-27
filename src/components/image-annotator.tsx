@@ -2,6 +2,7 @@
 
 import React, { useState, useRef } from 'react';
 import { MapPin, X, Plus, Save, RotateCcw, ImageIcon, Loader2, Check, AlertCircle } from 'lucide-react';
+import { buttonClass } from "@/lib/ui";
 
 interface Annotation {
   id: string;
@@ -88,7 +89,7 @@ export function ImageAnnotator({ patientId, patientName }: ImageAnnotatorProps) 
     <div className="flex flex-col gap-6 rounded-3xl bg-card border border-border p-6 shadow-xl">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold">Visual Evolution Engine</h2>
+          <h2 className="text-xl font-medium">Visual Evolution Engine</h2>
           <p className="text-sm text-muted-foreground">Mapeamento de procedimentos em tempo real • {patientName}</p>
         </div>
         <div className="flex gap-2">
@@ -108,9 +109,9 @@ export function ImageAnnotator({ patientId, patientName }: ImageAnnotatorProps) 
       {!image ? (
         <label className="flex h-80 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border p-12 text-center cursor-pointer hover:bg-secondary/30 transition-all active:scale-[0.99]">
           <div className="rounded-full bg-primary/10 p-4">
-            <ImageIcon className="h-10 w-10 text-primary" />
+            <ImageIcon className="h-10 w-10 text-primary-ink" />
           </div>
-          <span className="mt-4 text-lg font-bold">Carregar Foto do Paciente</span>
+          <span className="mt-4 text-lg font-medium">Carregar Foto do Paciente</span>
           <span className="text-sm text-muted-foreground">PNG ou JPG (Máx 10MB)</span>
           <input type="file" className="hidden" accept="image/*" onChange={handleImageUpload} />
         </label>
@@ -143,7 +144,7 @@ export function ImageAnnotator({ patientId, patientName }: ImageAnnotatorProps) 
 
                   {/* Tooltip/Label */}
                   <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 pointer-events-none transition-all scale-90 group-hover:scale-100 z-20">
-                    <div className="bg-black/90 backdrop-blur-md text-white text-[10px] font-bold py-1 px-3 rounded-full border border-white/20 whitespace-nowrap">
+                    <div className="bg-black/90 backdrop-blur-md text-white text-xs font-medium py-1 px-3 rounded-full border border-white/20 whitespace-nowrap">
                       {a.label}
                     </div>
                   </div>
@@ -164,7 +165,7 @@ export function ImageAnnotator({ patientId, patientName }: ImageAnnotatorProps) 
 
             {isAdding && (
               <div className="absolute inset-0 bg-primary/10 flex items-center justify-center pointer-events-none">
-                <p className="bg-primary px-4 py-2 rounded-full text-foreground font-bold text-sm shadow-xl">
+                <p className="bg-primary px-4 py-2 rounded-full text-primary-foreground font-medium text-sm shadow-xl">
                   Clique na foto para marcar
                 </p>
               </div>
@@ -184,7 +185,7 @@ export function ImageAnnotator({ patientId, patientName }: ImageAnnotatorProps) 
               <button
                 type="button"
                 onClick={() => setIsAdding(true)}
-                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary py-4 font-bold text-foreground shadow-lg shadow-primary/20 active:scale-95 transition-all"
+                className={buttonClass({ className: "flex-1" })}
               >
                 <Plus className="h-5 w-5" />
                 Adicionar Marcação
@@ -193,7 +194,7 @@ export function ImageAnnotator({ patientId, patientName }: ImageAnnotatorProps) 
               <button
                 type="button"
                 onClick={() => setIsAdding(false)}
-                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-red-500 py-4 font-bold text-white shadow-lg shadow-red-500/20 active:scale-95 transition-all"
+                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-red-500 py-4 font-medium text-white shadow-lg shadow-red-500/20 active:scale-95 transition-all"
               >
                 Cancelar Marcação
               </button>
@@ -203,7 +204,7 @@ export function ImageAnnotator({ patientId, patientName }: ImageAnnotatorProps) 
               type="button"
               onClick={handleSave}
               disabled={!procedureName.trim() || saveState === 'saving'}
-              className="flex h-full items-center justify-center gap-2 rounded-xl bg-secondary px-6 font-bold text-muted-foreground active:scale-95 transition-all disabled:opacity-50"
+              className="flex h-full items-center justify-center gap-2 rounded-xl bg-secondary px-6 font-medium text-muted-foreground active:scale-95 transition-all disabled:opacity-50"
             >
               {saveState === 'saving' && <Loader2 className="h-4 w-4 animate-spin" />}
               {saveState === 'success' && <Check className="h-4 w-4 text-emerald-500" />}
@@ -217,12 +218,12 @@ export function ImageAnnotator({ patientId, patientName }: ImageAnnotatorProps) 
 
       {annotations.length > 0 && (
         <div className="space-y-2 border-t border-border pt-4">
-          <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Log de Procedimentos</p>
+          <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Log de Procedimentos</p>
           <div className="grid grid-cols-2 gap-2">
             {annotations.map((a) => (
               <div key={a.id} className="flex items-center justify-between p-2 rounded-lg bg-secondary/50 border border-border">
                 <span className="text-xs font-medium">{a.label}</span>
-                <span className="text-[10px] font-mono opacity-60">X:{a.x.toFixed(0)}% Y:{a.y.toFixed(0)}%</span>
+                <span className="text-xs font-mono opacity-60">X:{a.x.toFixed(0)}% Y:{a.y.toFixed(0)}%</span>
               </div>
             ))}
           </div>
