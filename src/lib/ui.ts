@@ -34,3 +34,11 @@ export function buttonClass({ variant = "primary", size = "md", block = false, c
   // twMerge resolve conflitos (ex.: className "hidden sm:inline-flex" vence o "inline-flex" da base)
   return twMerge(base, variants[variant], sizes[size], block ? "w-full sm:w-auto" : "", className);
 }
+
+/*
+ * Vidro dos menus fixos (home e páginas internas), quase opaco: o logo e os links continuam legíveis quando o menu
+ * passa sobre fotos e sobre o bloco Vinho. O .glass-card (72%) escurecia o fundo e o logo perdia contraste.
+ * Atrás do logo, use sempre vidro com 80% de opacidade ou mais.
+ */
+export const NAV_GLASS =
+  "border border-white/40 bg-card/90 shadow-[0_8px_32px_0_rgba(184,110,120,0.10)] backdrop-blur-xl backdrop-saturate-150 dark:border-white/10 dark:shadow-[0_8px_32px_0_rgba(0,0,0,0.45)]";

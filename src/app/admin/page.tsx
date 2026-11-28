@@ -2,7 +2,7 @@ import React from 'react';
 import { Package, AlertTriangle, CheckCircle2, TrendingUp, Users, Calendar, Plus } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { LogoutButton } from '@/components/logout-button';
-import { Logo } from '@/components/logo';
+import { Logo, LogoMark } from '@/components/logo';
 import { db } from '@/lib/db';
 
 import type { Metadata } from "next";
@@ -79,8 +79,10 @@ export default async function AdminDashboard() {
   return (
     <div className="min-h-screen bg-background text-foreground font-sans">
       {/* Header Mobile-First */}
-      <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b border-border/50 bg-background/80 px-4 backdrop-blur-md sm:px-8">
-        <Logo className="h-[50px]" priority />
+      {/* Monograma no celular (o horizontal ficaria abaixo do mínimo) e horizontal de 56px a partir de sm, com área de proteção */}
+      <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b border-border/50 bg-background/80 px-4 backdrop-blur-md sm:h-20 sm:px-8">
+        <LogoMark className="h-11 sm:hidden" priority />
+        <Logo className="hidden h-14 sm:inline-block" priority />
         <div className="flex items-center gap-2">
           <ThemeToggle />
           <LogoutButton variant="icon" />

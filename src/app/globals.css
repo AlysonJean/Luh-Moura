@@ -238,6 +238,12 @@
     /* O menu é fixo: o elemento focado (Tab, Shift+Tab) ou alvo de âncora não fica escondido embaixo dele */
     scroll-padding-top: 6rem;
   }
+  /* A partir de sm a pílula do menu termina em 98px (logo horizontal de 56px) */
+  @media (min-width: 40rem) {
+    html {
+      scroll-padding-top: 7rem;
+    }
+  }
   body {
     @apply bg-background text-foreground antialiased selection:bg-primary/25 selection:text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;

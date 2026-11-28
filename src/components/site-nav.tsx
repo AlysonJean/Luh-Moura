@@ -6,7 +6,7 @@ import { Menu, X } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { WhatsappIcon } from "@/components/whatsapp-icon";
-import { buttonClass } from "@/lib/ui";
+import { buttonClass, NAV_GLASS } from "@/lib/ui";
 
 const NAV_LINKS = [
   { href: "/procedimentos", label: "Procedimentos" },
@@ -16,10 +16,6 @@ const NAV_LINKS = [
   { href: "/quem-somos", label: "Quem Somos" },
   { href: "/contato", label: "Contato" },
 ];
-
-/* Vidro quase opaco: legível sobre a Porcelana e também sobre o bloco Vinho (o vidro a 72% ficava cinza ali) */
-const GLASS =
-  "border border-white/40 bg-card/90 shadow-[0_8px_32px_0_rgba(184,110,120,0.10)] backdrop-blur-xl backdrop-saturate-150 dark:border-white/10 dark:shadow-[0_8px_32px_0_rgba(0,0,0,0.45)]";
 
 type SiteNavProps = {
   /** Ação principal (WhatsApp da clínica, com mensagem pronta). */
@@ -70,11 +66,14 @@ export function SiteNav({ ctaHref, ctaLabel, portalHref, portalLabel }: SiteNavP
   }, [open]);
 
   return (
-    <nav ref={navRef} aria-label="Principal" className="fixed left-1/2 top-3 z-50 w-[min(94%,1280px)] -translate-x-1/2 sm:top-5">
-      <div className={`${GLASS} flex items-center justify-between gap-2 rounded-full py-2 pl-4 pr-2 sm:gap-3 sm:pl-6`}>
+    <nav ref={navRef} aria-label="Principal" className="fixed left-1/2 top-3 z-50 w-[min(94%,1280px)] -translate-x-1/2 sm:top-5 2xl:w-[min(94%,1360px)]">
+      {/* Logo: monograma de 44px no celular (alvo de toque) e horizontal de 56px a partir de sm (201px de largura, acima do mínimo de 180px).
+          Em xl o vão mínimo volta a 8px: numa janela de 1280px com a barra de rolagem do Windows (1263px úteis) sobram ~10px entre
+          os blocos (a área de proteção do logo pede ~9px) e o botão Agendar não encosta na borda da pílula. */}
+      <div className={`${NAV_GLASS} flex items-center justify-between gap-2 rounded-full py-2 pl-4 pr-2 sm:gap-3 sm:py-2.5 sm:pl-6 xl:gap-2`}>
         <Link href="/" aria-label="Luh Moura, página inicial" className="flex shrink-0 items-center rounded-lg" onClick={() => setOpen(false)}>
-          <Logo variant="monograma" className="h-10 sm:hidden" />
-          <Logo variant="horizontal" className="hidden h-[50px] sm:inline-block" />
+          <Logo variant="monograma" className="h-11 sm:hidden" />
+          <Logo variant="horizontal" className="hidden h-14 sm:inline-block" />
         </Link>
 
         <div className="hidden items-center gap-5 text-xs font-medium uppercase tracking-[0.14em] text-muted xl:flex">
@@ -122,7 +121,7 @@ export function SiteNav({ ctaHref, ctaLabel, portalHref, portalLabel }: SiteNavP
       {open && (
         <div
           id="menu-principal"
-          className={`${GLASS} mt-2 flex max-h-[calc(100svh_-_6rem)] flex-col overflow-y-auto overscroll-contain rounded-3xl p-3 text-sm font-medium uppercase tracking-[0.16em] animate-in fade-in slide-in-from-top-2 duration-300 xl:hidden`}
+          className={`${NAV_GLASS} mt-2 flex max-h-[calc(100svh_-_6rem)] flex-col sm:max-h-[calc(100svh_-_7rem)] overflow-y-auto overscroll-contain rounded-3xl p-3 text-sm font-medium uppercase tracking-[0.16em] animate-in fade-in slide-in-from-top-2 duration-300 xl:hidden`}
         >
           {NAV_LINKS.map((link) => (
             <Link

@@ -28,7 +28,8 @@ export function SiteFooter() {
     <footer className="border-t border-border bg-background pb-10 pt-16 sm:pt-24">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 md:grid-cols-12 md:gap-10">
         <div className="space-y-6 md:col-span-4">
-          <Logo variant="vertical" className="h-[120px]" />
+          {/* 144px até lg (cabe na coluna de 208px em md) e 180px no desktop, onde o descritor "Estética Avançada" fica legível */}
+          <Logo variant="vertical" className="h-36 lg:h-[180px]" />
           <p className="max-w-sm text-sm font-light leading-relaxed text-muted">
             Estética avançada com avaliação individual e respeito à sua naturalidade.
           </p>

@@ -48,7 +48,7 @@ export default async function PatientPortal() {
   return (
     <div className="min-h-screen bg-background mesh-bg text-foreground font-sans pb-12">
       {/* Cabeçalho: volta ao site, marca e tema */}
-      <header className="sticky top-0 z-50 flex h-20 items-center justify-between gap-3 border-b border-primary/5 bg-card/50 px-4 backdrop-blur-xl sm:px-6">
+      <header className="sticky top-0 z-50 flex h-20 items-center justify-between gap-3 border-b border-primary/5 bg-card/80 px-4 backdrop-blur-xl sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
           <Link
             href="/"
@@ -57,8 +57,8 @@ export default async function PatientPortal() {
           >
             <Home className="h-5 w-5 text-primary-ink" />
           </Link>
-          <div className="flex min-w-0 items-center gap-2">
-            <LogoMark className="h-9" />
+          <div className="flex min-w-0 items-center gap-3">
+            <LogoMark className="h-11" />
             <span className="text-xs font-medium uppercase leading-tight tracking-widest text-muted">Portal de Evolução</span>
           </div>
         </div>

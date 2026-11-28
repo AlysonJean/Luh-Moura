@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { buttonClass } from "@/lib/ui";
+import { buttonClass, NAV_GLASS } from "@/lib/ui";
 
 type MarketingNavProps = {
   label: string;
@@ -14,7 +14,8 @@ type MarketingNavProps = {
 export function MarketingNav({ label, ctaHref, ctaLabel }: MarketingNavProps) {
   return (
     <nav aria-label="Navegação da página" className="fixed top-3 sm:top-5 left-1/2 -translate-x-1/2 z-50 w-[min(94%,1200px)]">
-      <div className="glass-card flex items-center justify-between gap-2 rounded-full py-2 pl-2 pr-2 sm:pl-4">
+      {/* Mesmo vidro da home (90%): o de 72% escurecia sobre fotos e o logo perdia contraste */}
+      <div className={`${NAV_GLASS} flex items-center justify-between gap-2 rounded-full py-2 pl-2 pr-2 sm:pl-4 md:py-2.5`}>
         <Link
           href="/"
           aria-label="Voltar para a página inicial"
@@ -25,8 +26,8 @@ export function MarketingNav({ label, ctaHref, ctaLabel }: MarketingNavProps) {
         </Link>
 
         <Link href="/" className="flex min-h-11 min-w-0 items-center gap-3 rounded-lg" aria-label={`Luh Moura · ${label}`}>
-          <Logo variant="monograma" className="h-9 md:hidden" />
-          <Logo variant="horizontal" className="hidden h-[50px] md:inline-block" />
+          <Logo variant="monograma" className="h-11 md:hidden" />
+          <Logo variant="horizontal" className="hidden h-14 md:inline-block" />
           <span className="hidden lg:inline border-l border-border pl-3 text-xs font-medium uppercase tracking-[0.24em] text-muted truncate">
             {label}
           </span>

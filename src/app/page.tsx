@@ -358,7 +358,7 @@ export default function Home() {
                 <div aria-hidden="true" className="rounded-[2.5rem] border border-border bg-card p-3 shadow-2xl shadow-primary/10">
                   <div className="min-h-[27rem] space-y-4 rounded-[1.75rem] bg-background p-5">
                     <div className="flex items-center gap-2">
-                      <LogoMark className="h-8" />
+                      <LogoMark className="h-9 md:h-10" />
                       <span className="text-xs font-medium uppercase tracking-[0.2em] text-muted">Portal de Evolução</span>
                     </div>
                     <p className="pt-2 font-serif text-2xl font-light italic">Bem-vinda.</p>

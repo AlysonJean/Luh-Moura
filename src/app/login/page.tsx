@@ -185,7 +185,7 @@ function LoginContent() {
       <div className="w-full max-w-md lg:flex lg:max-w-5xl lg:items-center lg:justify-center lg:gap-16">
         <div className="w-full max-w-md space-y-8 rounded-[1.75rem] sm:rounded-[2.5rem] glass-card p-6 sm:p-10 shadow-2xl border-primary/10 animate-in fade-in zoom-in-95 duration-700">
           <div className="flex flex-col items-center text-center space-y-4">
-            <Logo variant="vertical" className="h-[120px]" priority />
+            <Logo variant="vertical" className="h-36 lg:h-[180px]" priority />
           </div>
 
           {token ? (
