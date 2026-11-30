@@ -4,6 +4,7 @@ import { ThemeToggle } from '@/components/theme-toggle';
 import { LogoutButton } from '@/components/logout-button';
 import { Logo, LogoMark } from '@/components/logo';
 import { db } from '@/lib/db';
+import { requireStaff } from '@/lib/staff-guard';
 
 import type { Metadata } from "next";
 
@@ -32,6 +33,8 @@ function getStockStatus(stock: number, minThreshold: number): 'critical' | 'warn
 }
 
 export default async function AdminDashboard() {
+  await requireStaff();
+
   const startOfMonth = new Date();
   startOfMonth.setDate(1);
   startOfMonth.setHours(0, 0, 0, 0);

@@ -5,6 +5,7 @@ import { PatientAccessLinkButton } from '@/components/patient-access-link-button
 import { ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
 import { db } from '@/lib/db';
+import { requireStaff } from '@/lib/staff-guard';
 
 import type { Metadata } from "next";
 
@@ -26,6 +27,8 @@ export default async function EvolutionPage({
 }: {
   searchParams: Promise<{ patientId?: string }>;
 }) {
+  await requireStaff();
+
   const { patientId } = await searchParams;
 
   const patients = await db.patient.findMany({

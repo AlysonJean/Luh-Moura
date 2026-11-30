@@ -1,20 +1,18 @@
 import NextAuth from "next-auth"
 import Credentials from "next-auth/providers/credentials"
+import { authConfig } from "@/lib/auth.config"
 import { generateToken, hashPassword, hashToken, verifyPassword } from "@/lib/crypto"
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
 import type { AppRole } from "@/lib/auth-roles"
 
-const SESSION_MAX_AGE_SECONDS = 60 * 60 * 12 // 12 horas
 const RATE_WINDOW_MS = 15 * 60 * 1000 // 15 minutos
 
 // Hash descartável para gastar o mesmo tempo quando o e-mail não existe (não revela quem é da equipe).
 let dummyPasswordHash: string | undefined
 
+// Sessão de 12 h, página de login e callbacks vêm do authConfig, o mesmo que o proxy usa.
 export const { handlers, auth, signIn, signOut } = NextAuth({
-  session: {
-    strategy: "jwt",
-    maxAge: SESSION_MAX_AGE_SECONDS,
-  },
+  ...authConfig,
   providers: [
     Credentials({
       name: "Acesso",
@@ -90,22 +88,4 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       },
     }),
   ],
-  pages: {
-    signIn: "/login",
-  },
-  callbacks: {
-    async jwt({ token, user }) {
-      if (user) {
-        token.role = (user as { role: AppRole }).role
-      }
-      return token
-    },
-    async session({ session, token }) {
-      if (session.user) {
-        session.user.id = token.sub as string
-        session.user.role = token.role
-      }
-      return session
-    },
-  },
 })

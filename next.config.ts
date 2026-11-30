@@ -21,7 +21,9 @@ const contentSecurityPolicy = [
   // jsDelivr: selo "Desenvolvido por X Soluções Digitais" no rodapé.
   `script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: https://res.cloudinary.com",
+  // O navegador nunca carrega imagem direto do Cloudinary: a foto clínica passa pela rota
+  // /api/medical-records/[id]/photo (mesma origem) e a prévia do anotador é uma data: URL.
+  "img-src 'self' data:",
   "font-src 'self'",
   "connect-src 'self'",
   "frame-ancestors 'none'",
@@ -43,15 +45,14 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   experimental: {
     optimizePackageImports: ["lucide-react"],
+    // Cache do Turbopack no `next build` desligado (vem ligado desde o Next 16.3). Há falha aberta
+    // (vercel/next.js#100326): depois que a Vercel restaura o cache do deploy anterior, o CSS publicado pode sair
+    // com a versão antiga. Sem o cache, cada build compila tudo de novo, como no Next 16.2.
+    turbopackFileSystemCacheForBuild: false,
   },
-  images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "res.cloudinary.com",
-      },
-    ],
-  },
+  // Sem images.remotePatterns de propósito: nenhuma página usa imagem remota no next/image. Liberar o host inteiro
+  // deixava qualquer conta do Cloudinary usar o otimizador do site (SSRF e gasto de cota, GHSA-cjq9-62q9-8jv4).
+  // Se um dia precisar, volte o bloco com o pathname restrito à conta da clínica ("/<cloud_name>/image/upload/**").
   async headers() {
     return [
       {
