@@ -4,22 +4,25 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 
 /*
- * Busto de porcelana que gira de verdade, com qualidade de foto. É uma escultura (ilustração criada com IA),
- * não uma pessoa real, paciente ou resultado (Res. CFBM 330/2020, art. 11; nota no rodapé).
+ * Escultura de porcelana que gira de verdade, com qualidade de foto: o busto (rosto, em /hero) e o torso
+ * (corpo, em /hero/corpo). São esculturas (ilustração criada com IA), não pessoa real, paciente ou resultado
+ * (Res. CFBM 330/2020, art. 11; nota no rodapé).
  *
- * 36 quadros extraídos de um giro de câmera de 50° (Veo), de frente (0) a 3/4 olhando para a esquerda (35).
+ * 36 quadros por tema, extraídos de um giro de câmera de 50° (Veo), de frente (0) a 3/4 virada para a esquerda (35).
  * - O pôster (quadro 35) aparece na hora; os quadros carregam depois, do mais espaçado ao mais fino.
  * - Desktop: o rosto vira seguindo o cursor. Celular: segue a rolagem e o arrastar do dedo.
  *   Parado, gira devagar sozinho. Dois quadros vizinhos se mesclam, então o giro não dá saltos.
  * - Só redesenha quando algo muda; pausa fora da tela e com a aba oculta.
  * - "Reduzir movimento": fica o pôster, sem carregar os quadros.
  * - O quadro tem as bordas esfumadas e um halo de estúdio por trás, para o fundo do vídeo se fundir com a página.
+ * - espelhar: mostra a peça no espelho, virando para a direita (o busto, à esquerda do texto, olha para o centro).
+ *   O cursor e o arrastar seguem o lado espelhado.
  */
 
 type Tema = "claro" | "escuro";
 const N = 36;
 const FIM = N - 1;
-const src = (tema: Tema, i: number) => `/hero/${tema}/${String(i).padStart(2, "0")}.webp`;
+const quadro = (pasta: string, tema: Tema, i: number) => `${pasta}/${tema}/${String(i).padStart(2, "0")}.webp`;
 
 // Do mais espaçado ao mais fino: 35, 0, depois metades, quartos... (o giro funciona cedo e vai ficando contínuo)
 function ordemDeCarga(n: number): number[] {
@@ -36,9 +39,17 @@ function ordemDeCarga(n: number): number[] {
   return out;
 }
 
-type Props = { className?: string };
+type Props = {
+  className?: string;
+  /** Pasta dos quadros em public/: "/hero" (busto) ou "/hero/corpo" (torso). */
+  pasta?: string;
+  /** Pôster com prioridade de carga: só para a peça que aparece no topo da página. */
+  prioridade?: boolean;
+  /** Mostra a peça no espelho: o 3/4 passa a olhar para a direita. */
+  espelhar?: boolean;
+};
 
-export function BustoGiro({ className = "" }: Props) {
+export function BustoGiro({ className = "", pasta = "/hero", prioridade = true, espelhar = false }: Props) {
   const boxRef = useRef<HTMLDivElement>(null);
   const posterRef = useRef<HTMLDivElement>(null);
 
@@ -46,6 +57,7 @@ export function BustoGiro({ className = "" }: Props) {
     const box = boxRef.current;
     const poster = posterRef.current;
     if (!box) return;
+    const src = (tema: Tema, i: number) => quadro(pasta, tema, i);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; // fica o pôster
 
     const canvas = document.createElement("canvas");
@@ -196,14 +208,16 @@ export function BustoGiro({ className = "" }: Props) {
       if (!rodando && naTela && visivel) sync();
     };
 
-    // Desktop: o cursor em qualquer ponto da página vira o rosto (à esquerda, olha para o texto; à direita, de frente)
+    // Desktop: a peça vira para o cursor, em qualquer ponto da página: do lado para onde ela olha, 3/4; do lado oposto, de frente
+    const sinal = espelhar ? -1 : 1;
     const onMove = (e: PointerEvent) => {
       if (e.pointerType === "mouse") {
-        alvo = Math.min(1, Math.max(0, 1 - e.clientX / window.innerWidth));
+        const x = e.clientX / window.innerWidth;
+        alvo = Math.min(1, Math.max(0, espelhar ? x : 1 - x));
         ultimoMovimento = t;
       } else if (toqueAtivo) {
-        // Celular: arrastar na horizontal gira o busto
-        alvo = Math.min(1, Math.max(0, arrasteP - (e.pageX - arrasteX) / (area.width * 1.2)));
+        // Celular: arrastar na horizontal gira a peça
+        alvo = Math.min(1, Math.max(0, arrasteP - (sinal * (e.pageX - arrasteX)) / (area.width * 1.2)));
         ultimoMovimento = t;
       }
     };
@@ -284,7 +298,7 @@ export function BustoGiro({ className = "" }: Props) {
       canvas.remove();
       poster?.removeAttribute("data-ready");
     };
-  }, []);
+  }, [pasta, espelhar]);
 
   return (
     <div className={`relative ${className}`} aria-hidden="true">
@@ -293,11 +307,11 @@ export function BustoGiro({ className = "" }: Props) {
       {/* Quadro 3:5 centralizado, com as bordas esfumadas */}
       <div
         ref={boxRef}
-        className="absolute inset-y-0 left-1/2 aspect-[3/5] h-full -translate-x-1/2 [mask-image:linear-gradient(to_right,transparent,#000_11%,#000_89%,transparent),linear-gradient(to_bottom,transparent,#000_7%,#000_93%,transparent)] [mask-composite:intersect] [-webkit-mask-composite:source-in]"
+        className={`absolute inset-y-0 left-1/2 aspect-[3/5] h-full -translate-x-1/2 ${espelhar ? "-scale-x-100" : ""} [mask-image:linear-gradient(to_right,transparent,#000_11%,#000_89%,transparent),linear-gradient(to_bottom,transparent,#000_7%,#000_93%,transparent)] [mask-composite:intersect] [-webkit-mask-composite:source-in]`}
       >
         <div ref={posterRef} className="absolute inset-0 transition-opacity duration-500 data-[ready=true]:opacity-0">
-          <Image src={src("claro", FIM)} alt="" fill priority unoptimized sizes="(min-width: 1024px) 400px, 60vw" className="object-cover dark:hidden" />
-          <Image src={src("escuro", FIM)} alt="" fill unoptimized sizes="(min-width: 1024px) 400px, 60vw" className="hidden object-cover dark:block" />
+          <Image src={quadro(pasta, "claro", FIM)} alt="" fill priority={prioridade} unoptimized sizes="(min-width: 1024px) 400px, 60vw" className="object-cover dark:hidden" />
+          <Image src={quadro(pasta, "escuro", FIM)} alt="" fill unoptimized sizes="(min-width: 1024px) 400px, 60vw" className="hidden object-cover dark:block" />
         </div>
       </div>
     </div>

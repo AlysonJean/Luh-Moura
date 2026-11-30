@@ -94,6 +94,13 @@ const JSON_LD = {
 /* "<" escapado: nenhum texto dos dados consegue fechar a tag <script> */
 const JSON_LD_HTML = JSON.stringify(JSON_LD).replace(/</g, "\\u003c");
 
+// As duas esculturas do topo: o rosto (cuidados faciais) à esquerda e o corpo (cuidados corporais) à direita.
+// Os vídeos giram para a esquerda; o busto vai espelhado para também olhar para o centro.
+const ESCULTURAS = [
+  { pasta: "/hero", nome: "Rosto", espelhar: true, ordem: "lg:order-1 deitado:order-1" },
+  { pasta: "/hero/corpo", nome: "Corpo", espelhar: false, ordem: "lg:order-3 deitado:order-3" },
+];
+
 export default function Home() {
   return (
     <div className="relative min-h-screen bg-background">
@@ -102,26 +109,35 @@ export default function Home() {
       <SiteNav ctaHref={AGENDAR_URL} ctaLabel="Agendar" portalHref="/portal" portalLabel="Meu portal" />
 
       <main>
-        {/* Abertura imersiva: escultura 3D interativa e título. Até o tablet em pé, a escultura vem antes e o botão principal cabe na primeira tela; duas colunas a partir de lg e no celular deitado (variante deitado, em globals.css). */}
-        {/* No tema claro, faixa bege de estúdio no mesmo tom do fundo do vídeo do busto (ele se funde com ela); no escuro, a página */}
-        <section className="relative bg-[linear-gradient(90deg,#ECE6DC_0%,#EAE3D9_50%,#E3DBD0_100%)] dark:bg-none">
-          <div className="mx-auto grid max-w-7xl items-center gap-2 px-5 pb-14 pt-20 sm:px-8 sm:pt-28 lg:min-h-[92svh] lg:grid-cols-[1.1fr_0.9fr] lg:gap-8 lg:pb-20 lg:pt-28 deitado:grid-cols-[1.1fr_0.9fr] deitado:gap-6 deitado:pb-10">
-            <div className="relative -mx-5 h-[36svh] min-h-[240px] max-h-[360px] sm:mx-0 lg:order-2 lg:h-[min(76svh,680px)] lg:max-h-none deitado:order-2 deitado:h-[72svh] deitado:min-h-0 deitado:max-h-none">
-              <BustoGiro className="h-full w-full" />
+        {/* Abertura imersiva: rosto à esquerda, texto centralizado e corpo à direita, as duas peças viradas para o centro. Até o tablet em pé, as duas vêm lado a lado antes do texto e o botão principal cabe na primeira tela; três colunas a partir de lg e no celular deitado (variante deitado, em globals.css). */}
+        {/* No tema claro, faixa bege de estúdio no tom do fundo dos vídeos, mais escura nas bordas como a luz das duas peças; no escuro, a página */}
+        <section className="relative bg-[linear-gradient(90deg,#E3DBD0_0%,#ECE6DC_50%,#E3DBD0_100%)] dark:bg-none">
+          <div className="mx-auto grid max-w-7xl items-center gap-2 px-5 pb-14 pt-20 sm:px-8 sm:pt-28 lg:min-h-[92svh] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-8 lg:pb-20 lg:pt-28 deitado:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)] deitado:gap-6 deitado:pb-10">
+            {/* Celular: as duas lado a lado, cada uma num quadro 3:5. A partir de lg o invólucro some (contents) e cada peça vira uma coluna, com o texto entre elas. */}
+            <div className="relative -mx-5 flex h-[36svh] min-h-[240px] max-h-[360px] justify-center sm:mx-0 lg:contents deitado:contents">
+              {ESCULTURAS.map((peca, i) => (
+                <div key={peca.pasta} className={`relative aspect-[3/5] h-full lg:h-auto lg:max-h-[min(76svh,680px)] lg:w-full deitado:h-auto deitado:max-h-[72svh] deitado:w-full ${peca.ordem}`}>
+                  <BustoGiro pasta={peca.pasta} espelhar={peca.espelhar} prioridade={i === 0} className="h-full w-full" />
+                  {/* Rótulo só em colunas: no celular, o título vem logo abaixo e o rótulo encostaria no sobretítulo */}
+                  <p aria-hidden="true" className="eyebrow absolute inset-x-0 bottom-0 hidden text-center lg:block deitado:block">
+                    {peca.nome}
+                  </p>
+                </div>
+              ))}
             </div>
 
-            <div className="relative z-10 -mt-6 space-y-6 text-center lg:order-1 lg:mt-0 lg:space-y-8 lg:text-left deitado:order-1 deitado:mt-0 deitado:space-y-4 deitado:text-left">
+            <div className="relative z-10 -mt-6 space-y-6 text-center lg:order-2 lg:mt-0 lg:space-y-7 deitado:order-2 deitado:mt-0 deitado:space-y-4">
               <p className="eyebrow">
                 Dra. Luh Moura · Biomédica
                 {CLINIC.crbm ? ` · CRBM-3 nº ${CLINIC.crbm}` : ""}
               </p>
-              <h1 className="font-serif text-[length:var(--font-size-hero)] font-light leading-[0.95] tracking-[-0.01em] text-balance lg:text-[length:clamp(3rem,6.25vw_+_0.375rem,6rem)] deitado:text-[length:clamp(2.25rem,5vw,3.5rem)]">
+              <h1 className="font-serif text-[length:var(--font-size-hero)] font-light leading-[0.95] tracking-[-0.01em] text-balance lg:text-[length:clamp(2.75rem,4.3vw,4.5rem)] deitado:text-[length:clamp(2rem,4.4vw,3rem)]">
                 Estética avançada <span className="italic text-gradient-rose">em Belo Horizonte.</span>
               </h1>
-              <p className="mx-auto max-w-xl text-base font-light leading-relaxed text-muted sm:text-xl lg:mx-0 deitado:mx-0 deitado:text-base">
+              <p className="mx-auto max-w-xl text-base font-light leading-relaxed text-muted sm:text-xl lg:text-lg deitado:text-base">
                 Procedimentos faciais, corporais e de pele, sempre indicados depois de uma avaliação individual.
               </p>
-              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start deitado:justify-start">
+              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center">
                 <a href={AGENDAR_URL} target="_blank" rel="noopener noreferrer" className={buttonClass({ size: "lg", block: true, className: "whitespace-nowrap" })}>
                   <WhatsappIcon className="h-5 w-5" />
                   Agendar avaliação
