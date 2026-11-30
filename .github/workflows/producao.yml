@@ -1,0 +1,27 @@
+# Conferência só de leitura da produção (scripts/verificar-producao.mjs): depois de cada deploy de produção da Vercel
+# e de hora em hora. Se falhar, o GitHub manda e-mail: site fora do ar, área protegida aberta, CSP ou região errada.
+name: Produção no ar
+
+on:
+  deployment_status:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  conferir:
+    if: >-
+      github.event_name != 'deployment_status' ||
+      (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Conferir a produção
+        run: node scripts/verificar-producao.mjs
