@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
+import { ehEquipeVerificada } from "@/lib/staff-guard"
 import { db } from "@/lib/db"
 import { uploadImage } from "@/lib/cloudinary"
 
@@ -8,9 +9,9 @@ const MAX_IMAGE_DATA_URL_LENGTH = 14_000_000 // cerca de 10 MB de imagem em base
 
 export async function POST(request: NextRequest) {
   const session = await auth()
-  const role = session?.user?.role
 
-  if (!session?.user || (role !== "ADMIN" && role !== "ASSISTANT")) {
+  // Só equipe que entrou com a verificação em duas etapas (src/lib/staff-guard.ts)
+  if (!ehEquipeVerificada(session)) {
     return NextResponse.json({ error: "Não autorizado" }, { status: 403 })
   }
 

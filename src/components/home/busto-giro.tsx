@@ -12,7 +12,8 @@ import Image from "next/image";
  * - O pôster (quadro 35) aparece na hora; os quadros carregam depois, do mais espaçado ao mais fino.
  * - Desktop: o rosto vira seguindo o cursor. Celular: segue a rolagem e o arrastar do dedo.
  *   Parado, gira devagar sozinho. Dois quadros vizinhos se mesclam, então o giro não dá saltos.
- * - Só redesenha quando algo muda; pausa fora da tela e com a aba oculta.
+ * - Só redesenha quando algo muda (no giro automático, até 30 vezes por segundo); pausa fora da tela e com a aba oculta.
+ * - No celular, metade dos quadros e resolução até 1,5x; as peças da página dividem uma fila de carga de 4 quadros.
  * - "Reduzir movimento": fica o pôster, sem carregar os quadros.
  * - O quadro tem as bordas esfumadas e um halo de estúdio por trás, para o fundo do vídeo se fundir com a página.
  * - espelhar: mostra a peça no espelho, virando para a direita (o busto, à esquerda do texto, olha para o centro).
@@ -23,6 +24,23 @@ type Tema = "claro" | "escuro";
 const N = 36;
 const FIM = N - 1;
 const quadro = (pasta: string, tema: Tema, i: number) => `${pasta}/${tema}/${String(i).padStart(2, "0")}.webp`;
+
+// Fila de carga compartilhada pelas peças da página: no máximo 4 quadros baixando ao mesmo tempo, no total.
+const MAX_CARGAS = 4;
+let cargasAtivas = 0;
+const esperando: (() => void)[] = [];
+function vaga(): Promise<void> {
+  if (cargasAtivas < MAX_CARGAS) {
+    cargasAtivas++;
+    return Promise.resolve();
+  }
+  return new Promise((r) => esperando.push(r));
+}
+function liberar() {
+  const proximo = esperando.shift();
+  if (proximo) proximo();
+  else cargasAtivas--;
+}
 
 // Do mais espaçado ao mais fino: 35, 0, depois metades, quartos... (o giro funciona cedo e vai ficando contínuo)
 function ordemDeCarga(n: number): number[] {
@@ -60,6 +78,12 @@ export function BustoGiro({ className = "", pasta = "/hero", prioridade = true, 
     const src = (tema: Tema, i: number) => quadro(pasta, tema, i);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; // fica o pôster
 
+    // Celular (dedo): metade dos quadros (os pares, mais o pôster 35) e resolução até 1,5x. Menos bytes e menos
+    // trabalho para o processador; a mistura entre dois quadros vizinhos esconde o passo maior.
+    const celular = window.matchMedia("(pointer: coarse)").matches;
+    const PASSO = celular ? 2 : 1;
+    const usa = (i: number) => i % PASSO === 0 || i === FIM;
+
     const canvas = document.createElement("canvas");
     canvas.className = "absolute inset-0 h-full w-full touch-pan-y touch-pinch-zoom";
     box.appendChild(canvas);
@@ -80,10 +104,12 @@ export function BustoGiro({ className = "", pasta = "/hero", prioridade = true, 
     const carregar = (t: Tema) => {
       if (carregando[t]) return;
       carregando[t] = true;
-      const fila = ordemDeCarga(N);
-      const proximo = () => {
+      const fila = ordemDeCarga(N).filter(usa);
+      const proximo = async () => {
         const i = fila.shift();
         if (i === undefined || disposed) return;
+        await vaga();
+        if (disposed) return liberar();
         const img = new window.Image();
         img.decoding = "async";
         img.src = src(t, i);
@@ -96,9 +122,12 @@ export function BustoGiro({ className = "", pasta = "/hero", prioridade = true, 
             pedir();
           })
           .catch(() => {})
-          .finally(proximo);
+          .finally(() => {
+            liberar();
+            proximo();
+          });
       };
-      for (let k = 0; k < 4; k++) proximo();
+      for (let k = 0; k < 2; k++) proximo();
     };
 
     // Medidas em cache
@@ -110,7 +139,7 @@ export function BustoGiro({ className = "", pasta = "/hero", prioridade = true, 
       area.top = r.top + window.scrollY;
       area.width = Math.max(r.width, 1);
       area.height = Math.max(r.height, 1);
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, celular ? 1.5 : 2);
       const w = Math.round(area.width * dpr), h = Math.round(area.height * dpr);
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
@@ -142,8 +171,11 @@ export function BustoGiro({ className = "", pasta = "/hero", prioridade = true, 
     };
 
     const desenhar = () => {
+      // Mistura os dois quadros carregados mais próximos (no celular, de 2 em 2; o último trecho vai de 34 a 35)
       const f = p * FIM;
-      const i0 = Math.floor(f), i1 = Math.min(i0 + 1, FIM), a = f - i0;
+      const i0 = Math.min(Math.floor(f / PASSO) * PASSO, FIM);
+      const i1 = Math.min(i0 + PASSO, FIM);
+      const a = i1 > i0 ? (f - i0) / (i1 - i0) : 0;
       const q0 = quadros[tema][i0] ?? maisProximo(i0);
       if (!q0) return;
       const q1 = quadros[tema][i1];
@@ -171,6 +203,7 @@ export function BustoGiro({ className = "", pasta = "/hero", prioridade = true, 
     let naTela = true;
     let ultimo = 0;
     let t = 0;
+    let ultimoQuadroMs = 0;
 
     const loop = (agora: number) => {
       const dt = Math.min((agora - ultimo) / 1000, 0.1);
@@ -189,7 +222,12 @@ export function BustoGiro({ className = "", pasta = "/hero", prioridade = true, 
       }
 
       p += (alvo - p) * (1 - Math.exp(-dt * 5));
-      if (sujo || Math.abs(p - ultimoDesenho) > 0.0008) desenhar();
+      // Com o cursor ou o dedo, desenha a cada quadro da tela; no giro automático, até 30 por segundo
+      const interagindo = toqueAtivo || t - ultimoMovimento < 0.5;
+      if (sujo || (Math.abs(p - ultimoDesenho) > 0.0008 && (interagindo || agora - ultimoQuadroMs >= 33))) {
+        desenhar();
+        ultimoQuadroMs = agora;
+      }
       raf = requestAnimationFrame(loop);
     };
 

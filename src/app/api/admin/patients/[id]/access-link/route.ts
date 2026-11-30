@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
+import { ehEquipeVerificada } from "@/lib/staff-guard"
 import { issuePatientAccessLink } from "@/lib/patient-access"
 
 /** Gera o link de acesso ao portal de uma paciente. Só a equipe pode chamar. */
 export async function POST(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const session = await auth()
-  const role = session?.user?.role
 
-  if (!session?.user || (role !== "ADMIN" && role !== "ASSISTANT")) {
+  // Só equipe que entrou com a verificação em duas etapas (src/lib/staff-guard.ts)
+  if (!ehEquipeVerificada(session)) {
     return NextResponse.json({ error: "Não autorizado" }, { status: 403 })
   }
 

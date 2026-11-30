@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
+import { ehEquipeVerificada } from "@/lib/staff-guard"
 import { db } from "@/lib/db"
 import { serverFetchUrl } from "@/lib/cloudinary"
 
@@ -20,7 +21,8 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
   })
 
   const role = session.user.role
-  const isStaff = role === "ADMIN" || role === "ASSISTANT"
+  // Equipe só com a verificação em duas etapas; sem ela, a foto fica escondida como se não existisse
+  const isStaff = ehEquipeVerificada(session)
   const isOwner = role === "PATIENT" && record?.patientId === session.user.id
 
   // 404 também para quem não pode ver, para não revelar que o registro existe.

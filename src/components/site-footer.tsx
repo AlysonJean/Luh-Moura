@@ -13,6 +13,7 @@ const LINKS = [
   { href: "/quem-somos", label: "Quem somos" },
   { href: "/duvidas-frequentes", label: "Dúvidas frequentes" },
   { href: "/contato", label: "Contato" },
+  { href: "/privacidade", label: "Privacidade" },
 ];
 
 /**

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Jost, Cormorant_Garamond } from "next/font/google";
 import "@/app/globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
+import { Medicao } from "@/components/medicao";
 import { SITE_URL } from "@/lib/clinic";
 import { OG_IMAGE } from "@/lib/seo";
 
@@ -63,6 +64,8 @@ export default function RootLayout({
         >
           {children}
         </ThemeProvider>
+        <Medicao />
+
       </body>
     </html>
   );

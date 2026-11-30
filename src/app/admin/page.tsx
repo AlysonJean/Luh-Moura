@@ -1,5 +1,6 @@
 import React from 'react';
-import { Package, AlertTriangle, CheckCircle2, TrendingUp, Users, Calendar, Plus } from 'lucide-react';
+import Link from 'next/link';
+import { Package, AlertTriangle, CheckCircle2, TrendingUp, Users, Calendar, Plus, Camera, ShieldCheck, LayoutDashboard } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { LogoutButton } from '@/components/logout-button';
 import { Logo, LogoMark } from '@/components/logo';
@@ -87,12 +88,19 @@ export default async function AdminDashboard() {
         <LogoMark className="h-11 sm:hidden" priority />
         <Logo className="hidden h-14 sm:inline-block" priority />
         <div className="flex items-center gap-2">
+          {/* Atalhos do desktop; no celular, a barra de baixo */}
+          <Link href="/admin/evolution" className="hidden min-h-11 items-center gap-2 rounded-full px-4 text-xs font-medium uppercase tracking-[0.2em] text-primary-ink hover:bg-secondary sm:inline-flex">
+            <Camera className="h-4 w-4" /> Evolução
+          </Link>
+          <Link href="/admin/seguranca" className="hidden min-h-11 items-center gap-2 rounded-full px-4 text-xs font-medium uppercase tracking-[0.2em] text-primary-ink hover:bg-secondary sm:inline-flex">
+            <ShieldCheck className="h-4 w-4" /> Segurança
+          </Link>
           <ThemeToggle />
           <LogoutButton variant="icon" />
         </div>
       </header>
 
-      <main className="p-4 sm:p-8 max-w-7xl mx-auto space-y-8">
+      <main className="p-4 pb-28 sm:p-8 max-w-7xl mx-auto space-y-8">
         {/* Quick Actions - One Hand Operation */}
         <section className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <button type="button" className="flex flex-col items-center justify-center gap-2 rounded-2xl bg-primary p-6 text-primary-foreground shadow-lg shadow-primary/20 active:scale-95 transition-all">
@@ -183,11 +191,16 @@ export default async function AdminDashboard() {
       </main>
 
       {/* Bottom Navigation for Mobile (One-Handed) */}
-      <nav className="fixed bottom-0 left-0 z-20 w-full bg-background/90 backdrop-blur-lg border-t border-border flex justify-around p-4 sm:hidden">
-         <Plus className="h-7 w-7 text-primary-ink" />
-         <Calendar className="h-7 w-7 text-muted-foreground" />
-         <Users className="h-7 w-7 text-muted-foreground" />
-         <Package className="h-7 w-7 text-muted-foreground" />
+      <nav aria-label="Navegação do painel" className="fixed bottom-0 left-0 z-20 flex w-full justify-around border-t border-border bg-background/90 px-2 py-2 backdrop-blur-lg sm:hidden">
+        <Link href="/admin" aria-current="page" className="flex min-h-12 min-w-16 flex-col items-center justify-center gap-1 text-xs font-medium text-primary-ink">
+          <LayoutDashboard className="h-6 w-6" /> Painel
+        </Link>
+        <Link href="/admin/evolution" className="flex min-h-12 min-w-16 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground">
+          <Camera className="h-6 w-6" /> Evolução
+        </Link>
+        <Link href="/admin/seguranca" className="flex min-h-12 min-w-16 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground">
+          <ShieldCheck className="h-6 w-6" /> Segurança
+        </Link>
       </nav>
     </div>
   );

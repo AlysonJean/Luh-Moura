@@ -53,6 +53,18 @@ const nextConfig: NextConfig = {
   // Sem images.remotePatterns de propósito: nenhuma página usa imagem remota no next/image. Liberar o host inteiro
   // deixava qualquer conta do Cloudinary usar o otimizador do site (SSRF e gasto de cota, GHSA-cjq9-62q9-8jv4).
   // Se um dia precisar, volte o bloco com o pathname restrito à conta da clínica ("/<cloud_name>/image/upload/**").
+  // O endereço antigo da Vercel abria o site inteiro, duplicado; agora leva ao domínio (308). As URLs únicas de cada
+  // deploy (luh-moura-<hash>-....vercel.app) não batem com este host e continuam como prévia protegida.
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "luh-moura.vercel.app" }],
+        destination: "https://luhmouraestetica.com.br/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

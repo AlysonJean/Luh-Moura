@@ -95,10 +95,16 @@ function PatientLogin() {
   );
 }
 
-function StaffLogin() {
+const CAMPO_LOGIN =
+  'block w-full rounded-2xl border border-primary/20 bg-card/50 px-4 py-4 text-base sm:text-sm text-center font-medium focus:border-primary focus:ring-8 focus:ring-primary/10 outline-none transition-all';
+
+function StaffLogin({ mfaAtivada }: { mfaAtivada: boolean }) {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  // Segunda etapa: depois da senha certa, quem tem a verificação ativa digita o código do aplicativo
+  const [etapa, setEtapa] = useState<'senha' | 'codigo'>('senha');
+  const [codigo, setCodigo] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -110,12 +116,20 @@ function StaffLogin() {
     const result = await signIn('credentials', {
       identifier: email,
       password,
+      ...(etapa === 'codigo' ? { code: codigo } : {}),
       redirect: false,
     });
 
     setLoading(false);
 
-    if (result?.error) {
+    if (result?.code === 'mfa_required') {
+      setEtapa('codigo');
+    } else if (result?.code === 'mfa_invalid') {
+      setCodigo('');
+      setError('Código não confere ou já foi usado. Digite o código atual do aplicativo.');
+    } else if (result?.error) {
+      setEtapa('senha');
+      setCodigo('');
       setError('E-mail ou senha inválidos.');
     } else {
       router.push('/admin');
@@ -126,36 +140,78 @@ function StaffLogin() {
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="text-center space-y-2">
         <h2 className="font-serif text-xl font-light">Acesso da Equipe</h2>
-        <p className="text-xs text-muted font-medium">Entre com seu e-mail e senha cadastrados.</p>
+        <p className="text-xs text-muted font-medium">
+          {etapa === 'senha'
+            ? 'Entre com seu e-mail e senha cadastrados.'
+            : 'Digite o código de 6 dígitos do aplicativo autenticador.'}
+        </p>
       </div>
 
-      <input
-        type="email"
-        placeholder="seu@email.com"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        className="block w-full rounded-2xl border border-primary/20 bg-card/50 px-4 py-4 text-base sm:text-sm text-center font-medium focus:border-primary focus:ring-8 focus:ring-primary/10 outline-none transition-all"
-        required
-      />
+      {mfaAtivada && etapa === 'senha' && (
+        <p role="status" className="text-center text-sm font-medium text-primary-ink">
+          Verificação em duas etapas ativada. Entre de novo, agora com o código do aplicativo.
+        </p>
+      )}
 
-      <input
-        type="password"
-        placeholder="Senha"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        className="block w-full rounded-2xl border border-primary/20 bg-card/50 px-4 py-4 text-base sm:text-sm text-center font-medium focus:border-primary focus:ring-8 focus:ring-primary/10 outline-none transition-all"
-        required
-      />
+      {etapa === 'senha' ? (
+        <>
+          <input
+            type="email"
+            autoComplete="username"
+            aria-label="E-mail"
+            placeholder="seu@email.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className={CAMPO_LOGIN}
+            required
+          />
 
-      {error && <p className="text-center text-xs font-medium text-[#A3343C] dark:text-[#F2A7AB]">{error}</p>}
+          <input
+            type="password"
+            autoComplete="current-password"
+            aria-label="Senha"
+            placeholder="Senha"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className={CAMPO_LOGIN}
+            required
+          />
+        </>
+      ) : (
+        <input
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          aria-label="Código de 6 dígitos"
+          pattern="[0-9]{6}"
+          maxLength={6}
+          placeholder="000000"
+          value={codigo}
+          onChange={(e) => setCodigo(e.target.value.replace(/\D/g, ''))}
+          className={`${CAMPO_LOGIN} tracking-[0.4em]`}
+          autoFocus
+          required
+        />
+      )}
+
+      {error && <p role="alert" className="text-center text-xs font-medium text-[#A3343C] dark:text-[#F2A7AB]">{error}</p>}
 
       <button
         type="submit"
-        disabled={loading}
+        disabled={loading || (etapa === 'codigo' && codigo.length !== 6)}
         className={buttonClass({ size: "lg", className: "w-full" })}
       >
-        {loading ? 'Entrando...' : 'Entrar'}
+        {loading ? 'Entrando...' : etapa === 'senha' ? 'Entrar' : 'Confirmar código'}
       </button>
+
+      {etapa === 'codigo' && (
+        <button
+          type="button"
+          onClick={() => { setEtapa('senha'); setCodigo(''); setError(null); }}
+          className="mx-auto block min-h-11 text-xs font-medium uppercase tracking-widest text-primary-ink underline"
+        >
+          Voltar
+        </button>
+      )}
     </form>
   );
 }
@@ -163,7 +219,8 @@ function StaffLogin() {
 function LoginContent() {
   const searchParams = useSearchParams();
   const token = searchParams.get('token');
-  const [tab, setTab] = useState<'patient' | 'staff'>('patient');
+  const mfaAtivada = searchParams.get('mfa') === 'ativada';
+  const [tab, setTab] = useState<'patient' | 'staff'>(mfaAtivada ? 'staff' : 'patient');
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4 mesh-bg relative overflow-hidden">
@@ -213,7 +270,7 @@ function LoginContent() {
                 </button>
               </div>
 
-              {tab === 'patient' ? <PatientLogin /> : <StaffLogin />}
+              {tab === 'patient' ? <PatientLogin /> : <StaffLogin mfaAtivada={mfaAtivada} />}
             </>
           )}
 
