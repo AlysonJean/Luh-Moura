@@ -37,7 +37,8 @@ export async function issuePatientAccessLink(patientId: string, issuedByUserId: 
   })
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"
-  const loginUrl = `${appUrl}/login?token=${token}`
+  // Código depois do "#": o navegador não o envia ao servidor, então ele não fica em log nenhum.
+  const loginUrl = `${appUrl}/login#token=${token}`
   const firstName = patient.name.split(" ")[0]
   const message =
     `Olá, ${firstName}! Aqui está o seu link de acesso ao portal Luh Moura: ${loginUrl}\n\n` +

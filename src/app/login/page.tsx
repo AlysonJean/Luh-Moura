@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState, useSyncExternalStore } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
@@ -10,6 +10,20 @@ import { ACCESS_LINK_TTL_HOURS, clinicWhatsappUrl } from '@/lib/clinic';
 import { buttonClass } from "@/lib/ui";
 
 const REQUEST_ACCESS_URL = clinicWhatsappUrl('Olá! Gostaria de receber meu link de acesso ao portal.');
+
+/*
+ * O link de acesso traz o código depois do "#" (/login#token=...). Essa parte da URL nunca vai ao servidor: não
+ * aparece nos logs da Vercel nem no Referer. É lida uma vez por carregamento da página, e o AutoLogin tira o código
+ * da barra de endereço logo em seguida. O "?token=" antigo continua aceito, mas não é mais gerado.
+ */
+let tokenDoLink: string | null | undefined;
+function lerTokenDoLink(): string | null {
+  if (tokenDoLink === undefined) {
+    tokenDoLink = /(?:^#|&)token=([A-Za-z0-9_-]+)/.exec(window.location.hash)?.[1] ?? null;
+  }
+  return tokenDoLink;
+}
+const semAssinatura = () => () => {};
 
 function AutoLogin({ token }: { token: string }) {
   const router = useRouter();
@@ -218,7 +232,8 @@ function StaffLogin({ mfaAtivada }: { mfaAtivada: boolean }) {
 
 function LoginContent() {
   const searchParams = useSearchParams();
-  const token = searchParams.get('token');
+  const tokenDoHash = useSyncExternalStore(semAssinatura, lerTokenDoLink, () => null);
+  const token = tokenDoHash ?? searchParams.get('token');
   const mfaAtivada = searchParams.get('mfa') === 'ativada';
   const [tab, setTab] = useState<'patient' | 'staff'>(mfaAtivada ? 'staff' : 'patient');
 

@@ -2,11 +2,10 @@ import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { ehEquipeVerificada } from "@/lib/staff-guard"
 import { db } from "@/lib/db"
-import { serverFetchUrl } from "@/lib/cloudinary"
 
 /**
- * Entrega a foto de um registro clínico. Pode ver: a equipe (cada visualização vai para o AuditLog)
- * e a própria paciente. Use como <img src={`/api/medical-records/${id}/photo`} />.
+ * Entrega a foto de um registro clínico, guardada no banco (tabela ClinicalPhoto). Pode ver: a equipe (cada
+ * visualização vai para o AuditLog) e a própria paciente. Use como <img src={`/api/medical-records/${id}/photo`} />.
  */
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const session = await auth()
@@ -15,9 +14,10 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
   }
 
   const { id } = await params
+  // Primeiro só o dono do registro, sem os bytes: quem não pode ver não faz o banco ler a foto.
   const record = await db.medicalRecord.findUnique({
     where: { id },
-    select: { id: true, patientId: true, photoUrl: true },
+    select: { id: true, patientId: true, photo: { select: { id: true } } },
   })
 
   const role = session.user.role
@@ -26,15 +26,16 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
   const isOwner = role === "PATIENT" && record?.patientId === session.user.id
 
   // 404 também para quem não pode ver, para não revelar que o registro existe.
-  if (!record?.photoUrl || (!isStaff && !isOwner)) {
+  if (!record?.photo || (!isStaff && !isOwner)) {
     return NextResponse.json({ error: "Foto não encontrada" }, { status: 404 })
   }
 
-  const source = serverFetchUrl(record.photoUrl)
-  const upstream = source ? await fetch(source, { cache: "no-store" }) : null
-
-  if (!upstream?.ok || !upstream.body) {
-    return NextResponse.json({ error: "Não foi possível carregar a foto" }, { status: 502 })
+  const foto = await db.clinicalPhoto.findUnique({
+    where: { id: record.photo.id },
+    select: { data: true, mimeType: true },
+  })
+  if (!foto) {
+    return NextResponse.json({ error: "Foto não encontrada" }, { status: 404 })
   }
 
   if (isStaff) {
@@ -43,9 +44,11 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     })
   }
 
-  return new Response(upstream.body, {
+  return new Response(new Uint8Array(foto.data), {
     headers: {
-      "Content-Type": upstream.headers.get("content-type") ?? "image/jpeg",
+      "Content-Type": foto.mimeType,
+      "Content-Length": String(foto.data.length),
+      "Content-Disposition": "inline",
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
     },

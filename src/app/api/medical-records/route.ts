@@ -1,11 +1,9 @@
+import { createHash } from "node:crypto"
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { ehEquipeVerificada } from "@/lib/staff-guard"
 import { db } from "@/lib/db"
-import { uploadImage } from "@/lib/cloudinary"
-
-const IMAGE_DATA_URL = /^data:image\/(jpeg|png|webp|heic|heif);base64,/i
-const MAX_IMAGE_DATA_URL_LENGTH = 14_000_000 // cerca de 10 MB de imagem em base64
+import { lerFotoDataUrl } from "@/lib/foto-clinica"
 
 export async function POST(request: NextRequest) {
   const session = await auth()
@@ -18,22 +16,14 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null)
   const { patientId, procedureName, imageDataUrl, annotations } = body ?? {}
 
-  if (
-    typeof patientId !== "string" ||
-    typeof procedureName !== "string" ||
-    !procedureName.trim() ||
-    typeof imageDataUrl !== "string"
-  ) {
+  if (typeof patientId !== "string" || typeof procedureName !== "string" || !procedureName.trim()) {
     return NextResponse.json({ error: "Dados incompletos" }, { status: 400 })
   }
 
-  // Só aceita a foto enviada do aparelho (data URL); nunca uma URL externa para o Cloudinary buscar.
-  if (!IMAGE_DATA_URL.test(imageDataUrl)) {
-    return NextResponse.json({ error: "Envie uma foto em JPG, PNG, WEBP ou HEIC." }, { status: 400 })
-  }
-
-  if (imageDataUrl.length > MAX_IMAGE_DATA_URL_LENGTH) {
-    return NextResponse.json({ error: "A foto passa de 10 MB. Envie uma versão menor." }, { status: 413 })
+  // Só aceita a foto enviada do aparelho (data URL), conferida pelos primeiros bytes (src/lib/foto-clinica.ts).
+  const foto = lerFotoDataUrl(imageDataUrl)
+  if (!foto.ok) {
+    return NextResponse.json({ error: foto.erro }, { status: foto.status })
   }
 
   const patient = await db.patient.findUnique({ where: { id: patientId }, select: { id: true } })
@@ -42,30 +32,36 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const photoUrl = await uploadImage(imageDataUrl, "patient_records", { private: true })
-
-    const record = await db.medicalRecord.create({
-      data: {
-        patientId: patient.id,
-        procedureName: procedureName.trim().slice(0, 200),
-        anamneseData: {},
-        photoUrl,
-        annotations: Array.isArray(annotations) ? annotations : [],
-      },
+    // Registro, foto e auditoria juntos: ou grava tudo, ou nada.
+    const record = await db.$transaction(async (tx) => {
+      const criado = await tx.medicalRecord.create({
+        data: {
+          patientId: patient.id,
+          procedureName: procedureName.trim().slice(0, 200),
+          anamneseData: {},
+          annotations: Array.isArray(annotations) ? annotations.slice(0, 50) : [],
+          photo: {
+            create: {
+              mimeType: foto.mimeType,
+              data: foto.bytes,
+              sizeBytes: foto.bytes.length,
+              sha256: createHash("sha256").update(foto.bytes).digest("hex"),
+            },
+          },
+        },
+        select: { id: true },
+      })
+      await tx.auditLog.create({
+        data: { userId: session.user.id, action: "CREATE_MEDICAL_RECORD", resourceId: criado.id },
+      })
+      return criado
     })
 
-    await db.auditLog.create({
-      data: {
-        userId: session.user.id,
-        action: "CREATE_MEDICAL_RECORD",
-        resourceId: record.id,
-      },
-    })
-
-    // A URL da foto não volta para o navegador: ela é servida por /api/medical-records/[id]/photo.
+    // A foto só sai por /api/medical-records/[id]/photo, que confere quem pede.
     return NextResponse.json({ id: record.id })
   } catch (error) {
-    console.error("Failed to create medical record:", error)
+    // Sem dados da paciente no log: só o tipo do erro.
+    console.error("Falha ao gravar registro clínico:", error instanceof Error ? error.name : "erro")
     return NextResponse.json({ error: "Não foi possível salvar o registro" }, { status: 500 })
   }
 }
