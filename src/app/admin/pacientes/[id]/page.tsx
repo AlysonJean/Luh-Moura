@@ -1,15 +1,16 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Camera, CheckCircle2, Pencil, Plus } from "lucide-react";
+import { CalendarPlus, Camera, CheckCircle2, Pencil, Plus } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireStaff } from "@/lib/staff-guard";
 import { buttonClass } from "@/lib/ui";
-import { FORMAS_PAGAMENTO, STATUS_PAGAMENTO, formatarCpf, formatarWhatsapp, idadeEm } from "@/lib/paciente";
+import { STATUS_PAGAMENTO, formatarCpf, formatarWhatsapp, idadeEm } from "@/lib/paciente";
+import { LOCAIS, METODOS, MOTIVOS_BAIXA, STATUS_HORARIO, diaDe, horaDe } from "@/lib/gestao";
 import { AdminTopo } from "@/components/admin/admin-topo";
-import { EditarPlano, FotoSobDemanda, NovoPlano } from "@/components/admin/paciente-acoes-cliente";
+import { EditarPlano, FotoSobDemanda, NovoPlano, RegistrarPagamento } from "@/components/admin/paciente-acoes-cliente";
 import { PatientAccessLinkButton } from "@/components/patient-access-link-button";
-import { alternarAtiva, atualizarPlano, criarPlano, registrarSessao } from "@/app/admin/pacientes/actions";
+import { alternarAtiva, atualizarPlano, criarPlano, registrarPagamento, registrarSessao } from "@/app/admin/pacientes/actions";
 
 export const metadata: Metadata = { title: "Ficha da paciente | Luh Moura Estética", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -25,7 +26,18 @@ export default async function FichaPacientePage({ params }: { params: Promise<{ 
   const p = await db.patient.findUnique({
     where: { id },
     include: {
-      treatmentPlans: { orderBy: { createdAt: "desc" } },
+      treatmentPlans: { orderBy: { createdAt: "desc" }, include: { payments: { orderBy: { paidAt: "desc" } } } },
+      appointments: {
+        where: { startsAt: { gte: new Date(new Date().getTime() - 2 * 3_600_000) }, status: { in: ["SCHEDULED", "FOLLOW_UP"] } },
+        orderBy: { startsAt: "asc" },
+        take: 5,
+      },
+      stockMovements: {
+        where: { quantityChange: { lt: 0 } },
+        orderBy: { createdAt: "desc" },
+        take: 20,
+        include: { item: { select: { name: true, brand: true } }, batch: { select: { lotNumber: true, expiryDate: true } } },
+      },
       records: {
         orderBy: { createdAt: "desc" },
         take: 50,
@@ -87,6 +99,31 @@ export default async function FichaPacientePage({ params }: { params: Promise<{ 
 
         {!inativa && <PatientAccessLinkButton patientId={p.id} patientName={p.name} />}
 
+        <section aria-labelledby="horarios" className="space-y-3">
+          <h2 id="horarios" className="eyebrow text-muted">Próximos horários</h2>
+          {p.appointments.length === 0 ? (
+            <p className="text-sm text-muted">Nenhum horário marcado.</p>
+          ) : (
+            <ul className="divide-y divide-border rounded-2xl border border-border bg-card">
+              {p.appointments.map((a) => (
+                <li key={a.id}>
+                  <Link href={`/admin/agenda?dia=${diaDe(a.startsAt)}`} className="flex min-h-14 flex-col justify-center gap-0.5 px-4 py-3 hover:bg-secondary/50 sm:flex-row sm:items-center sm:justify-between">
+                    <span className="min-w-0 truncate text-sm font-medium">{a.service}</span>
+                    <span className="text-sm text-muted">
+                      {dataCurta.format(a.startsAt)} {horaDe(a.startsAt)} · {LOCAIS[a.location]} · {STATUS_HORARIO[a.status]}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          {!inativa && (
+            <Link href={`/admin/agenda/novo?paciente=${p.id}`} className={buttonClass({ variant: "outline", block: true })}>
+              <CalendarPlus className="h-4 w-4" /> Agendar horário
+            </Link>
+          )}
+        </section>
+
         <section aria-labelledby="planos" className="space-y-3">
           <h2 id="planos" className="eyebrow text-muted">Planos de tratamento</h2>
           {p.treatmentPlans.length === 0 && <p className="text-sm text-muted">Nenhum plano ainda.</p>}
@@ -94,6 +131,8 @@ export default async function FichaPacientePage({ params }: { params: Promise<{ 
             {p.treatmentPlans.map((t) => {
               const completo = t.completedSessions >= t.totalSessions;
               const pct = Math.round((t.completedSessions / t.totalSessions) * 100);
+              const pago = t.payments.reduce((soma, pg) => soma + Number(pg.amount), 0);
+              const falta = Math.max(0, Number(t.totalAmount) - pago);
               return (
                 <li key={t.id} className="rounded-2xl border border-border bg-card p-4">
                   <div className="flex items-start justify-between gap-3">
@@ -104,9 +143,18 @@ export default async function FichaPacientePage({ params }: { params: Promise<{ 
                     <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
                   </div>
                   <p className="mt-2 text-sm text-muted">
-                    {t.completedSessions} de {t.totalSessions} sessões · {STATUS_PAGAMENTO[t.paymentStatus]}
-                    {t.paymentType ? ` · ${FORMAS_PAGAMENTO[t.paymentType]}` : ""}
+                    {t.completedSessions} de {t.totalSessions} sessões · {STATUS_PAGAMENTO[t.paymentStatus]}: {reais.format(pago)} pagos
+                    {falta > 0 ? `, faltam ${reais.format(falta)}` : ""}
                   </p>
+                  {t.payments.length > 0 && (
+                    <ul className="mt-2 space-y-0.5 text-sm text-muted">
+                      {t.payments.map((pg) => (
+                        <li key={pg.id}>
+                          {dataNasc.format(pg.paidAt)} · {METODOS[pg.method]} · {reais.format(Number(pg.amount))}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     {!inativa && !completo && (
                       <form action={registrarSessao.bind(null, t.id)}>
@@ -114,6 +162,9 @@ export default async function FichaPacientePage({ params }: { params: Promise<{ 
                           <Plus className="h-4 w-4" /> Registrar sessão feita
                         </button>
                       </form>
+                    )}
+                    {!inativa && falta > 0 && (
+                      <RegistrarPagamento acao={registrarPagamento.bind(null, t.id)} prefixo={`pg-${t.id}`} sugestao={falta.toFixed(2).replace(".", ",")} />
                     )}
                     {completo && (
                       <span className="inline-flex min-h-11 items-center gap-2 px-2 text-sm text-muted">
@@ -129,8 +180,6 @@ export default async function FichaPacientePage({ params }: { params: Promise<{ 
                           totalSessions: String(t.totalSessions),
                           completedSessions: String(t.completedSessions),
                           totalAmount: Number(t.totalAmount).toFixed(2).replace(".", ","),
-                          paymentStatus: t.paymentStatus,
-                          paymentType: t.paymentType ?? "",
                         }}
                       />
                     )}
@@ -155,6 +204,27 @@ export default async function FichaPacientePage({ params }: { params: Promise<{ 
                     <p className="shrink-0 text-sm text-muted">{dataCurta.format(r.createdAt)}</p>
                   </div>
                   {r.photo && <FotoSobDemanda registroId={r.id} descricao={`Foto clínica: ${r.procedureName}`} />}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section aria-labelledby="produtos" className="space-y-3">
+          <h2 id="produtos" className="eyebrow text-muted">Produtos usados (rastreabilidade)</h2>
+          {p.stockMovements.length === 0 ? (
+            <p className="text-sm text-muted">Nenhum produto registrado. A baixa de estoque com uso em paciente aparece aqui.</p>
+          ) : (
+            <ul className="divide-y divide-border rounded-2xl border border-border bg-card">
+              {p.stockMovements.map((mv) => (
+                <li key={mv.id} className="flex flex-col gap-0.5 px-4 py-3">
+                  <span className="text-sm font-medium">
+                    {mv.item.name}
+                    {mv.item.brand ? ` (${mv.item.brand})` : ""} · {Math.abs(mv.quantityChange)}
+                  </span>
+                  <span className="text-sm text-muted">
+                    Lote {mv.batch.lotNumber}, validade {dataNasc.format(mv.batch.expiryDate)} · {dataCurta.format(mv.createdAt)} · {MOTIVOS_BAIXA[mv.reason as keyof typeof MOTIVOS_BAIXA] ?? mv.reason}
+                  </span>
                 </li>
               ))}
             </ul>

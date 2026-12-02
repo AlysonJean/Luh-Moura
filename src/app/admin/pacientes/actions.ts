@@ -6,6 +6,7 @@ import { Prisma } from "@prisma/client"
 import { db } from "@/lib/db"
 import { requireStaff } from "@/lib/staff-guard"
 import { lerDadosPaciente, lerDadosPlano, type DadosPaciente } from "@/lib/paciente"
+import { lerDadosPagamento, statusPagamento } from "@/lib/gestao"
 
 /*
  * Ações do cadastro de pacientes e dos planos de tratamento. Cada uma confere a equipe (com a verificação em duas
@@ -18,6 +19,8 @@ export type EstadoForm = {
   erroGeral?: string
   valores?: Record<string, string>
   ok?: boolean
+  /** Agenda: há horário sobreposto; o formulário mostra "marcar mesmo assim". */
+  conflito?: boolean
 }
 
 const valoresDe = (fd: FormData) =>
@@ -133,10 +136,11 @@ export async function atualizarPlano(planoId: string, _prev: EstadoForm, fd: For
   if (!lido.ok) return { erros: lido.erros as Record<string, string>, valores }
 
   const mudou = (Object.keys(lido.dados) as (keyof typeof lido.dados)[]).filter((k) =>
-    k === "totalAmount" ? atual.totalAmount.toFixed(2) !== lido.dados.totalAmount : (atual[k] ?? null) !== (lido.dados[k] ?? null),
+    k === "totalAmount" ? atual.totalAmount.toFixed(2) !== lido.dados.totalAmount : atual[k] !== lido.dados[k],
   )
   if (mudou.length) {
     await db.treatmentPlan.update({ where: { id: planoId }, data: lido.dados })
+    await recalcularSituacao(planoId) // o valor total pode ter mudado
     await auditar(session.user.id, "UPDATE_TREATMENT_PLAN", planoId, `campos: ${mudou.join(", ")}`)
   }
   revalidatePath(`/admin/pacientes/${atual.patientId}`)
@@ -156,4 +160,30 @@ export async function registrarSessao(planoId: string): Promise<void> {
   if (!r.count) return
   await auditar(session.user.id, "UPDATE_TREATMENT_PLAN", planoId, "campos: completedSessions (+1)")
   revalidatePath(`/admin/pacientes/${atual.patientId}`)
+}
+
+/** Situação do plano = soma dos pagamentos registrados contra o valor total. */
+async function recalcularSituacao(planoId: string) {
+  const plano = await db.treatmentPlan.findUnique({ where: { id: planoId }, select: { totalAmount: true } })
+  if (!plano) return
+  const soma = await db.payment.aggregate({ where: { treatmentPlanId: planoId }, _sum: { amount: true } })
+  const situacao = statusPagamento(Number(plano.totalAmount), Number(soma._sum.amount ?? 0))
+  await db.treatmentPlan.update({ where: { id: planoId }, data: { paymentStatus: situacao } })
+}
+
+export async function registrarPagamento(planoId: string, _prev: EstadoForm, fd: FormData): Promise<EstadoForm> {
+  const session = await requireStaff()
+  const valores = valoresDe(fd)
+  const plano = await db.treatmentPlan.findUnique({ where: { id: planoId }, select: { patientId: true } })
+  if (!plano) return { erroGeral: "Plano não encontrado." }
+
+  const lido = lerDadosPagamento(valores)
+  if (!lido.ok) return { erros: lido.erros as Record<string, string>, valores }
+
+  const pagamento = await db.payment.create({ data: { ...lido.dados, treatmentPlanId: planoId }, select: { id: true } })
+  await recalcularSituacao(planoId)
+  await auditar(session.user.id, "CREATE_PAYMENT", pagamento.id, `plano: ${planoId}`)
+  revalidatePath(`/admin/pacientes/${plano.patientId}`)
+  revalidatePath("/admin/financeiro")
+  return { ok: true }
 }

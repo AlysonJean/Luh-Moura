@@ -131,18 +131,17 @@ export function lerDadosPaciente(
 }
 
 export const STATUS_PAGAMENTO = { PENDING: "Pendente", PARTIAL: "Parcial", PAID: "Pago" } as const
-export const FORMAS_PAGAMENTO = { PIX: "Pix", CREDIT_CARD: "Cartão de crédito", DEBIT_CARD: "Cartão de débito", CASH: "Dinheiro" } as const
 
 export type DadosPlano = {
   name: string
   totalSessions: number
   completedSessions: number
   totalAmount: string // decimal com 2 casas, para o Decimal do Prisma
-  paymentStatus: keyof typeof STATUS_PAGAMENTO
-  paymentType: keyof typeof FORMAS_PAGAMENTO | null
 }
 
 type CampoPlano = keyof DadosPlano
+
+// A situação do pagamento do plano é calculada a partir dos pagamentos registrados (src/lib/gestao.ts).
 
 /** "1.234,56", "1234,56" ou "1234.56" → "1234.56". */
 export function lerValor(entrada: unknown): string | null {
@@ -177,12 +176,6 @@ export function lerDadosPlano(
   const totalAmount = lerValor(entrada.totalAmount)
   if (totalAmount === null) erros.totalAmount = "Valor inválido. Exemplo: 1.200,00."
 
-  const status = texto(entrada.paymentStatus) || "PENDING"
-  if (!(status in STATUS_PAGAMENTO)) erros.paymentStatus = "Situação inválida."
-
-  const forma = texto(entrada.paymentType)
-  if (forma && !(forma in FORMAS_PAGAMENTO)) erros.paymentType = "Forma de pagamento inválida."
-
   if (Object.keys(erros).length) return { ok: false, erros }
   return {
     ok: true,
@@ -191,8 +184,6 @@ export function lerDadosPlano(
       totalSessions,
       completedSessions,
       totalAmount: totalAmount!,
-      paymentStatus: status as DadosPlano["paymentStatus"],
-      paymentType: (forma || null) as DadosPlano["paymentType"],
     },
   }
 }

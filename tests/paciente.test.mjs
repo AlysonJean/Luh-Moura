@@ -70,11 +70,11 @@ test("valor em reais: aceita os formatos usuais", () => {
   assert.equal(lerValor("-10"), null);
 });
 
-test("plano: sessões feitas não passam do total; situação e forma válidas", () => {
-  const ok = lerDadosPlano({ name: "Criolipólise, 4 sessões", totalSessions: "4", completedSessions: "1", totalAmount: "1.600,00", paymentStatus: "PARTIAL", paymentType: "PIX" });
+test("plano: sessões feitas não passam do total; valor obrigatório", () => {
+  const ok = lerDadosPlano({ name: "Criolipólise, 4 sessões", totalSessions: "4", completedSessions: "1", totalAmount: "1.600,00" });
   assert.equal(ok.ok, true);
   assert.equal(ok.dados.totalAmount, "1600.00");
-  const ruim = lerDadosPlano({ name: "X", totalSessions: "2", completedSessions: "3", totalAmount: "abc", paymentStatus: "FIADO" });
+  const ruim = lerDadosPlano({ name: "X", totalSessions: "2", completedSessions: "3", totalAmount: "abc" });
   assert.equal(ruim.ok, false);
-  assert.deepEqual(Object.keys(ruim.erros).sort(), ["completedSessions", "name", "paymentStatus", "totalAmount"]);
+  assert.deepEqual(Object.keys(ruim.erros).sort(), ["completedSessions", "name", "totalAmount"]);
 });

@@ -16,6 +16,12 @@ enum AppointmentStatus {
   COMPLETED
   CANCELED
   FOLLOW_UP
+  NO_SHOW
+}
+
+enum AppointmentLocation {
+  CLINIC
+  HOME
 }
 
 enum PaymentType {
@@ -77,6 +83,7 @@ model Patient {
   consents      ConsentLog[]
   stockMovements StockMovement[]
   loginTokens   LoginToken[]
+  appointments  Appointment[]
 }
 
 model LoginToken {
@@ -99,8 +106,9 @@ model TreatmentPlan {
   totalSessions     Int             @default(1)
   completedSessions Int             @default(0)
   totalAmount       Decimal         @db.Decimal(10, 2)
+  // Calculada a partir dos pagamentos (Payment): pago, parcial ou pendente
   paymentStatus     PaymentStatus   @default(PENDING)
-  paymentType       PaymentType?
+  payments          Payment[]
   records           MedicalRecord[]
   createdAt         DateTime        @default(now())
   updatedAt         DateTime        @updatedAt
@@ -216,4 +224,36 @@ model AuditLog {
 
   @@index([userId])
   @@index([timestamp])
+}
+
+// Horário na agenda. Observações são administrativas: dado de saúde fica no prontuário, não aqui.
+model Appointment {
+  id          String              @id @default(cuid())
+  patientId   String
+  patient     Patient             @relation(fields: [patientId], references: [id])
+  startsAt    DateTime
+  durationMin Int                 @default(60)
+  service     String
+  location    AppointmentLocation @default(CLINIC)
+  status      AppointmentStatus   @default(SCHEDULED)
+  notes       String?
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  @@index([startsAt])
+  @@index([patientId])
+}
+
+// Cada pagamento recebido de um plano. A soma define a situação do plano.
+model Payment {
+  id              String        @id @default(cuid())
+  treatmentPlanId String
+  treatmentPlan   TreatmentPlan @relation(fields: [treatmentPlanId], references: [id])
+  amount          Decimal       @db.Decimal(10, 2)
+  paidAt          DateTime
+  method          PaymentType
+  createdAt       DateTime      @default(now())
+
+  @@index([treatmentPlanId])
+  @@index([paidAt])
 }

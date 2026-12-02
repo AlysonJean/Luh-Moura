@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import { Image as ImageIcon, Pencil, Plus, X } from "lucide-react";
+import { useActionState, useState } from "react";
+import { Image as ImageIcon, Loader2, Pencil, Plus, Wallet, X } from "lucide-react";
 import { buttonClass } from "@/lib/ui";
 import { PlanoForm } from "@/components/admin/plano-form";
+import { Campo, Escolha } from "@/components/admin/campo";
+import { METODOS } from "@/lib/gestao";
 import type { EstadoForm } from "@/app/admin/pacientes/actions";
 
 type Acao = (prev: EstadoForm, fd: FormData) => Promise<EstadoForm>;
@@ -61,5 +63,42 @@ export function FotoSobDemanda({ registroId, descricao }: { registroId: string; 
     <button type="button" onClick={() => setVer(true)} className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-primary-ink hover:underline">
       <ImageIcon className="h-4 w-4" /> Ver foto
     </button>
+  );
+}
+
+/** Registra um pagamento recebido. A situação do plano (pendente, parcial, pago) é recalculada no servidor. */
+export function RegistrarPagamento({ acao, prefixo, sugestao }: { acao: Acao; prefixo: string; sugestao: string }) {
+  const [estado, enviar, enviando] = useActionState(acao, {});
+  // Guarda o estado do momento em que abriu: um salvamento novo (ok) fecha o formulário sozinho
+  const [abertoEm, setAbertoEm] = useState<EstadoForm | undefined>(undefined);
+  const aberto = abertoEm !== undefined && !(estado.ok && estado !== abertoEm);
+  const setAberto = (abrir: boolean) => setAbertoEm(abrir ? estado : undefined);
+  const v = estado.valores ?? {};
+  const e = estado.erros ?? {};
+  if (!aberto) {
+    return (
+      <button type="button" onClick={() => setAberto(true)} className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-primary-ink hover:underline">
+        <Wallet className="h-4 w-4" /> Registrar pagamento
+      </button>
+    );
+  }
+  return (
+    <form action={enviar} className="mt-3 w-full space-y-4 border-t border-border pt-3" noValidate>
+      {estado.erroGeral && <p role="alert" className="text-sm font-medium text-red-700 dark:text-red-300">{estado.erroGeral}</p>}
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Campo nome="amount" id={`${prefixo}-valor`} rotulo="Valor (R$)" defaultValue={v.amount ?? sugestao} erro={e.amount} inputMode="decimal" autoComplete="off" />
+        <Campo nome="paidAt" id={`${prefixo}-data`} rotulo="Data" defaultValue={v.paidAt ?? new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" })} erro={e.paidAt} type="date" />
+        <Escolha nome="method" id={`${prefixo}-forma`} rotulo="Forma" defaultValue={v.method ?? "PIX"} erro={e.method} opcoes={METODOS} />
+      </div>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <button type="submit" disabled={enviando} className={buttonClass({ block: true })}>
+          {enviando && <Loader2 className="h-4 w-4 animate-spin" />}
+          {enviando ? "Salvando…" : "Salvar pagamento"}
+        </button>
+        <button type="button" onClick={() => setAberto(false)} className={buttonClass({ variant: "ghost", block: true })}>
+          Cancelar
+        </button>
+      </div>
+    </form>
   );
 }

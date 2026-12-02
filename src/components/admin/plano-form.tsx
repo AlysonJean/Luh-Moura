@@ -3,8 +3,7 @@
 import { useActionState, useEffect, useRef } from "react";
 import { Loader2 } from "lucide-react";
 import { buttonClass } from "@/lib/ui";
-import { FORMAS_PAGAMENTO, STATUS_PAGAMENTO } from "@/lib/paciente";
-import { Campo, Escolha } from "@/components/admin/campo";
+import { Campo } from "@/components/admin/campo";
 import type { EstadoForm } from "@/app/admin/pacientes/actions";
 
 type Props = {
@@ -42,10 +41,7 @@ export function PlanoForm({ acao, inicial = {}, rotuloBotao, aoSalvar, prefixo }
         <Campo nome="completedSessions" id={id("feitas")} rotulo="Feitas" defaultValue={v.completedSessions ?? "0"} erro={e.completedSessions} type="number" inputMode="numeric" min={0} max={100} />
       </div>
       <Campo nome="totalAmount" id={id("valor")} rotulo="Valor total (R$)" defaultValue={v.totalAmount} erro={e.totalAmount} inputMode="decimal" placeholder="1.200,00" autoComplete="off" />
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Escolha nome="paymentStatus" id={id("status")} rotulo="Pagamento" defaultValue={v.paymentStatus ?? "PENDING"} erro={e.paymentStatus} opcoes={STATUS_PAGAMENTO} />
-        <Escolha nome="paymentType" id={id("forma")} rotulo="Forma" defaultValue={v.paymentType ?? ""} erro={e.paymentType} opcoes={{ "": "Não informada", ...FORMAS_PAGAMENTO }} />
-      </div>
+      <p className="text-sm text-muted">Os pagamentos são registrados um a um na ficha; a situação do plano é calculada a partir deles.</p>
       <button type="submit" disabled={enviando} className={buttonClass({ block: true })}>
         {enviando && <Loader2 className="h-4 w-4 animate-spin" />}
         {enviando ? "Salvando…" : rotuloBotao}
