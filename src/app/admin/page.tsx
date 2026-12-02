@@ -41,7 +41,7 @@ export default async function AdminDashboard() {
   startOfMonth.setHours(0, 0, 0, 0);
 
   const [patientCount, sessionsThisMonth, revenueAgg, inventoryItems] = await Promise.all([
-    db.patient.count(),
+    db.patient.count({ where: { inactivatedAt: null } }),
     db.medicalRecord.count({ where: { createdAt: { gte: startOfMonth } } }),
     db.treatmentPlan.aggregate({
       _sum: { totalAmount: true },
@@ -89,6 +89,9 @@ export default async function AdminDashboard() {
         <Logo className="hidden h-14 sm:inline-block" priority />
         <div className="flex items-center gap-2">
           {/* Atalhos do desktop; no celular, a barra de baixo */}
+          <Link href="/admin/pacientes" className="hidden min-h-11 items-center gap-2 rounded-full px-4 text-xs font-medium uppercase tracking-[0.2em] text-primary-ink hover:bg-secondary sm:inline-flex">
+            <Users className="h-4 w-4" /> Pacientes
+          </Link>
           <Link href="/admin/evolution" className="hidden min-h-11 items-center gap-2 rounded-full px-4 text-xs font-medium uppercase tracking-[0.2em] text-primary-ink hover:bg-secondary sm:inline-flex">
             <Camera className="h-4 w-4" /> Evolução
           </Link>
@@ -101,24 +104,24 @@ export default async function AdminDashboard() {
       </header>
 
       <main className="p-4 pb-28 sm:p-8 max-w-7xl mx-auto space-y-8">
-        {/* Quick Actions - One Hand Operation */}
-        <section className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <button type="button" className="flex flex-col items-center justify-center gap-2 rounded-2xl bg-primary p-6 text-primary-foreground shadow-lg shadow-primary/20 active:scale-95 transition-all">
+        {/* Atalhos: no celular, dois por linha, ao alcance do polegar */}
+        <section aria-label="Atalhos" className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <Link href="/admin/pacientes/nova" className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-2xl bg-primary p-6 text-primary-foreground shadow-lg shadow-primary/20 transition-all active:scale-95">
             <Plus className="h-6 w-6" />
-            <span className="text-sm font-medium">Novo Paciente</span>
-          </button>
-          <button type="button" className="flex flex-col items-center justify-center gap-2 rounded-2xl bg-card border border-border p-6 shadow-sm active:scale-95 transition-all">
-            <Calendar className="h-6 w-6 text-primary-ink" />
-            <span className="text-sm font-medium">Agenda</span>
-          </button>
-          <button type="button" className="flex flex-col items-center justify-center gap-2 rounded-2xl bg-card border border-border p-6 shadow-sm active:scale-95 transition-all">
-            <Package className="h-6 w-6 text-primary-ink" />
-            <span className="text-sm font-medium">Estoque</span>
-          </button>
-          <button type="button" className="flex flex-col items-center justify-center gap-2 rounded-2xl bg-card border border-border p-6 shadow-sm active:scale-95 transition-all">
-            <TrendingUp className="h-6 w-6 text-primary-ink" />
-            <span className="text-sm font-medium">Financeiro</span>
-          </button>
+            <span className="text-sm font-medium">Nova paciente</span>
+          </Link>
+          <Link href="/admin/pacientes" className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-2xl border border-border bg-card p-6 shadow-sm transition-all active:scale-95">
+            <Users className="h-6 w-6 text-primary-ink" />
+            <span className="text-sm font-medium">Pacientes</span>
+          </Link>
+          <Link href="/admin/evolution" className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-2xl border border-border bg-card p-6 shadow-sm transition-all active:scale-95">
+            <Camera className="h-6 w-6 text-primary-ink" />
+            <span className="text-sm font-medium">Evolução com foto</span>
+          </Link>
+          <Link href="/admin/seguranca" className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-2xl border border-border bg-card p-6 shadow-sm transition-all active:scale-95">
+            <ShieldCheck className="h-6 w-6 text-primary-ink" />
+            <span className="text-sm font-medium">Segurança</span>
+          </Link>
         </section>
 
         {/* Stats Grid */}
@@ -194,6 +197,9 @@ export default async function AdminDashboard() {
       <nav aria-label="Navegação do painel" className="fixed bottom-0 left-0 z-20 flex w-full justify-around border-t border-border bg-background/90 px-2 py-2 backdrop-blur-lg sm:hidden">
         <Link href="/admin" aria-current="page" className="flex min-h-12 min-w-16 flex-col items-center justify-center gap-1 text-xs font-medium text-primary-ink">
           <LayoutDashboard className="h-6 w-6" /> Painel
+        </Link>
+        <Link href="/admin/pacientes" className="flex min-h-12 min-w-16 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground">
+          <Users className="h-6 w-6" /> Pacientes
         </Link>
         <Link href="/admin/evolution" className="flex min-h-12 min-w-16 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground">
           <Camera className="h-6 w-6" /> Evolução

@@ -21,9 +21,10 @@ export const metadata: Metadata = pageMetadata({
  * Ética da Biomedicina (Res. CFBM 330/2020) e CTN (arts. 173, 174 e 195). As fontes e a análise estão no "Kit LGPD"
  * da clínica (Claude Docs).
  */
-const VERSAO = "Versão 1.1, de 30 de novembro de 2026";
+const VERSAO = "Versão 1.2, de 1º de dezembro de 2026";
 
 const HISTORICO = [
+  "1.2, 01/12/2026: o cadastro de paciente menor de idade guarda o nome e, se informado, o CPF do responsável legal.",
   "1.1, 30/11/2026: fotos clínicas passam a ficar no Brasil; prazos de guarda, de incidentes e de resposta; todos os direitos do art. 18; menores de idade; equipe; WhatsApp; cookies em detalhe; dados que podem sair do Brasil.",
   "1.0, 30/11/2026: primeira versão.",
 ];
@@ -55,7 +56,7 @@ const SECOES: Bloco[] = [
     titulo: "Pacientes",
     paragrafos: ["Para o seu atendimento, guardamos no sistema da clínica:"],
     itens: [
-      "Cadastro: nome, WhatsApp e, quando você informa, e-mail, CPF e data de nascimento.",
+      "Cadastro: nome, WhatsApp e, quando você informa, e-mail, CPF e data de nascimento. Para menor de idade, também o nome e, se informado, o CPF do responsável legal.",
       "Prontuário: anamnese, procedimentos, anotações, fotos clínicas da evolução e produtos usados, com o lote.",
       "Plano de tratamento: sessões feitas e previstas, valor e situação do pagamento.",
       "Termos de consentimento, quando assinados pelo portal: a versão do termo, a data, o endereço IP e o navegador usado no aceite.",

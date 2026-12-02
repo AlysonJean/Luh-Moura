@@ -62,3 +62,6 @@ brain/
 
 # cópias de segurança do banco (dados de saúde, cifradas)
 /backups/
+
+# banco de testes local (npm run db:local)
+/.banco-local/

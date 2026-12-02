@@ -10,12 +10,8 @@ import { requireStaff } from '@/lib/staff-guard';
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Admin - Evolution | Luh Moura Estética",
-  description: "Procedimentos de estética avançada e acompanhamento exclusivo com Dra. Luh Moura.",
-  openGraph: {
-    title: "Admin - Evolution | Luh Moura Estética",
-    description: "Procedimentos de estética avançada e acompanhamento exclusivo com Dra. Luh Moura.",
-  },
+  title: "Evolução com foto | Luh Moura Estética",
+  robots: { index: false, follow: false },
 };
 
 
@@ -32,6 +28,7 @@ export default async function EvolutionPage({
   const { patientId } = await searchParams;
 
   const patients = await db.patient.findMany({
+    where: { inactivatedAt: null },
     select: { id: true, name: true },
     orderBy: { name: 'asc' },
   });
@@ -44,17 +41,24 @@ export default async function EvolutionPage({
         <header className="flex items-center gap-4">
           <Link
             href="/admin"
-            className="p-2 rounded-xl bg-secondary border border-border hover:bg-secondary/80 transition-all active:scale-95"
+            aria-label="Voltar ao painel"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-secondary border border-border hover:bg-secondary/80 transition-all active:scale-95"
           >
             <ChevronLeft className="h-6 w-6 text-primary-ink" />
           </Link>
           <div>
-            <h1 className="font-serif italic text-2xl font-medium tracking-tight text-foreground">Mapeamento do Paciente</h1>
-            <p className="text-sm text-muted-foreground">Registro fotográfico e marcações de evolução</p>
+            <h1 className="font-serif text-2xl font-light leading-tight sm:text-3xl">Evolução com foto</h1>
+            <p className="text-sm text-muted">Foto, marcações e procedimento, direto no prontuário</p>
           </div>
         </header>
 
         <EvolutionPatientPicker patients={patients} selectedId={patientId} />
+
+        {selectedPatient && (
+          <Link href={`/admin/pacientes/${selectedPatient.id}`} className="inline-flex min-h-11 items-center text-sm text-primary-ink underline">
+            Abrir a ficha de {selectedPatient.name.split(" ")[0]}
+          </Link>
+        )}
 
         {selectedPatient && (
           <PatientAccessLinkButton
@@ -70,17 +74,14 @@ export default async function EvolutionPage({
           </section>
         ) : (
           <p className="text-center text-sm text-muted-foreground py-12">
-            {patients.length === 0
-              ? 'Nenhuma paciente cadastrada ainda.'
-              : 'Selecione uma paciente acima para iniciar o registro de evolução.'}
+            {patients.length === 0 ? (
+              <>Nenhuma paciente cadastrada ainda. <Link href="/admin/pacientes/nova" className="text-primary-ink underline">Cadastrar a primeira</Link>.</>
+            ) : (
+              'Escolha a paciente acima para registrar a evolução.'
+            )}
           </p>
         )}
 
-        <footer className="text-center py-8">
-           <p className="text-xs uppercase font-medium tracking-[0.2em] text-muted-foreground/40">
-              Luh Moura Estética © 2026 • Visual Evolution Protocol
-           </p>
-        </footer>
       </div>
     </div>
   );

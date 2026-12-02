@@ -2,7 +2,7 @@ import "dotenv/config";
 import readline from "node:readline";
 import { randomBytes, scryptSync } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
-import { PrismaNeon } from "@prisma/adapter-neon";
+import { criarAdaptador } from "./adaptador.mjs";
 
 /*
  * Cria ou atualiza o usuário ADMIN (e-mail de ADMIN_EMAIL).
@@ -35,7 +35,7 @@ function perguntarEscondido(pergunta) {
 
 async function obterSenha() {
   if (process.env.ADMIN_PASSWORD) {
-    console.log("Usando ADMIN_PASSWORD do .env. Depois de criar o usuário, apague a senha de lá.");
+    console.log("Usando ADMIN_PASSWORD (do .env ou do terminal). Se estiver no .env, apague depois de criar o usuário.");
     return process.env.ADMIN_PASSWORD;
   }
   if (!process.stdin.isTTY) {
@@ -60,8 +60,7 @@ async function main() {
     throw new Error(`A senha precisa de pelo menos ${TAMANHO_MINIMO} caracteres. Nada foi gravado.`);
   }
 
-  const adapter = new PrismaNeon({ connectionString: process.env.DATABASE_URL });
-  const db = new PrismaClient({ adapter });
+  const db = new PrismaClient({ adapter: criarAdaptador() });
 
   const passwordHash = hashPassword(password);
 

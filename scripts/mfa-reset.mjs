@@ -4,7 +4,7 @@
 // Atenção: o .env aponta para o banco de PRODUÇÃO. Confira com a pessoa antes de rodar.
 import "dotenv/config";
 import { PrismaClient } from "@prisma/client";
-import { PrismaNeon } from "@prisma/adapter-neon";
+import { criarAdaptador } from "../prisma/adaptador.mjs";
 
 const email = (process.argv[2] || "").trim();
 if (!email) {
@@ -12,7 +12,7 @@ if (!email) {
   process.exit(1);
 }
 
-const db = new PrismaClient({ adapter: new PrismaNeon({ connectionString: process.env.DATABASE_URL }) });
+const db = new PrismaClient({ adapter: criarAdaptador() });
 try {
   const user = await db.user.findUnique({ where: { email }, select: { id: true, totpEnabledAt: true } });
   if (!user) {

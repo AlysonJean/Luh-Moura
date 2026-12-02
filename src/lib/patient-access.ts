@@ -15,9 +15,10 @@ import { ACCESS_LINK_TTL_HOURS, toWhatsappDigits } from "@/lib/clinic"
 export async function issuePatientAccessLink(patientId: string, issuedByUserId: string) {
   const patient = await db.patient.findUnique({
     where: { id: patientId },
-    select: { id: true, name: true, whatsapp: true },
+    select: { id: true, name: true, whatsapp: true, inactivatedAt: true },
   })
-  if (!patient) return null
+  // Paciente inativa não recebe link novo (o histórico continua guardado)
+  if (!patient || patient.inactivatedAt) return null
 
   // Um link válido por vez: gerar outro cancela os anteriores que ainda não foram usados.
   await db.loginToken.updateMany({
